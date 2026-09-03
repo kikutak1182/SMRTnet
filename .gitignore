@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# OS metadata
+.DS_Store
+__MACOSX/
+
+# Downloaded pretrained models and archives
+LM_Mol/
+LM_RNA/
+*.zip
+results/SMRTnet_model/*.pth
+
+# Local experiment outputs
+results/test/
+results/*_tmp.txt
