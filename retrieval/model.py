@@ -11,7 +11,7 @@ import math
 from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any, Dict, Optional, Union
 
 import torch
 import torch.nn.functional as F
@@ -66,14 +66,18 @@ class ProjectionHead(nn.Module):
             nn.LayerNorm(output_dim),
         )
 
-    def forward(self, features: Tensor) -> Tensor:
+    def project(self, features: Tensor) -> Tensor:
         if features.ndim != 2 or features.shape[-1] != self.input_dim:
             raise ValueError(
                 "Projection input must have shape [batch, "
                 f"{self.input_dim}], got {tuple(features.shape)}"
             )
-        projected = self.layers(features)
-        return F.normalize(projected, p=2, dim=-1, eps=1e-12)
+        return self.layers(features)
+
+    def forward(self, features: Tensor) -> Tensor:
+        return F.normalize(
+            self.project(features), p=2, dim=-1, eps=1e-12
+        )
 
 
 class SMRTnetBiEncoder(nn.Module):
@@ -110,6 +114,7 @@ class SMRTnetBiEncoder(nn.Module):
             backbone.input_dim_mol_lm + backbone.input_dim_drug
         )
         self.embedding_dim = projection_dim
+        self.projection_hidden_dim = projection_hidden_dim
         self.max_logit_scale = max_logit_scale
 
         self.rna_projection = ProjectionHead(
@@ -192,28 +197,101 @@ class SMRTnetBiEncoder(nn.Module):
         rna_local: Tensor,
         input_ids: Tensor,
         attention_mask: Tensor,
+        normalize: bool = True,
     ) -> Tensor:
-        """Return an L2-normalized RNA embedding ``Zr``."""
+        """Return RNA embedding ``Zr``; normalize it by default for training."""
         with self._encoder_context():
             components = self.encoders.encode_rna(
                 rna_local, input_ids, attention_mask
             )
             features = components.concatenated
-        return self.rna_projection(features)
+        projected = self.rna_projection.project(features)
+        if normalize:
+            return F.normalize(projected, p=2, dim=-1, eps=1e-12)
+        return projected
 
     def encode_compound(
         self,
         graph: Any,
         input_ids: Tensor,
         attention_mask: Tensor,
+        normalize: bool = True,
     ) -> Tensor:
-        """Return an L2-normalized compound embedding ``Zc``."""
+        """Return compound embedding ``Zc``; normalize it by default."""
         with self._encoder_context():
             components = self.encoders.encode_compound(
                 graph, input_ids, attention_mask
             )
             features = components.concatenated
-        return self.compound_projection(features)
+        projected = self.compound_projection.project(features)
+        if normalize:
+            return F.normalize(projected, p=2, dim=-1, eps=1e-12)
+        return projected
+
+    def load_projection_checkpoint(
+        self,
+        checkpoint_path: PathLike,
+        map_location: Union[str, torch.device] = "cpu",
+    ) -> Dict[str, Any]:
+        """Restore retrieval projections saved by ``retrieval/train.py``."""
+        path = Path(checkpoint_path).expanduser().resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f"Projection checkpoint not found: {path}")
+
+        payload = torch.load(
+            path, map_location=map_location, weights_only=False
+        )
+        if not isinstance(payload, dict):
+            raise TypeError(
+                "Projection checkpoint must contain a dictionary, "
+                f"got {type(payload).__name__}."
+            )
+
+        required = {
+            "rna_projection",
+            "compound_projection",
+            "logit_scale",
+            "projection_dim",
+            "projection_hidden_dim",
+        }
+        missing = sorted(required.difference(payload))
+        if missing:
+            raise KeyError(
+                f"Projection checkpoint {path} is missing keys: {missing}"
+            )
+
+        checkpoint_dim = int(payload["projection_dim"])
+        checkpoint_hidden_dim = int(payload["projection_hidden_dim"])
+        if checkpoint_dim != self.embedding_dim:
+            raise ValueError(
+                "Projection dimension mismatch: "
+                f"model={self.embedding_dim}, checkpoint={checkpoint_dim}."
+            )
+        if checkpoint_hidden_dim != self.projection_hidden_dim:
+            raise ValueError(
+                "Projection hidden dimension mismatch: "
+                f"model={self.projection_hidden_dim}, "
+                f"checkpoint={checkpoint_hidden_dim}."
+            )
+
+        self.rna_projection.load_state_dict(
+            payload["rna_projection"], strict=True
+        )
+        self.compound_projection.load_state_dict(
+            payload["compound_projection"], strict=True
+        )
+
+        logit_scale = torch.as_tensor(
+            payload["logit_scale"],
+            dtype=self.logit_scale.dtype,
+            device=self.logit_scale.device,
+        )
+        if logit_scale.numel() != 1 or not torch.isfinite(logit_scale).all():
+            raise ValueError("Checkpoint logit_scale must be one finite scalar.")
+        with torch.no_grad():
+            self.logit_scale.copy_(logit_scale.reshape_as(self.logit_scale))
+
+        return payload
 
     def similarity(
         self,

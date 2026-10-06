@@ -1,0 +1,234 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dimension": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "rna_input": {
+      "$ref": "#/$defs/rna_input"
+    },
+    "artifacts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "verification": {
+      "$ref": "#/$defs/verification"
+    },
+    "normalization": {
+      "enum": [
+        "l2",
+        "none"
+      ]
+    },
+    "similarity": {
+      "enum": [
+        "cosine",
+        "inner_product"
+      ]
+    },
+    "output_stage": {
+      "const": "projection_before_normalization"
+    }
+  },
+  "required": [
+    "format_version",
+    "model_version",
+    "dimension",
+    "runtime",
+    "environment",
+    "rna_input",
+    "artifacts",
+    "verification",
+    "normalization",
+    "similarity",
+    "output_stage"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RNA Retrieval Model Distribution Manifest v1",
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized POSIX relative path inside the bundle; no symlinks, '..', backslashes, drive letters or absolute paths."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "distribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entrypoint": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "wheel": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "required": [
+        "distribution",
+        "version",
+        "entrypoint",
+        "wheel"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "devices": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "cpu",
+              "cuda"
+            ]
+          }
+        },
+        "requirements": {
+          "$ref": "#/$defs/artifact"
+        }
+      },
+      "required": [
+        "python",
+        "devices",
+        "requirements"
+      ]
+    },
+    "rna_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alphabet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "min_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "structure": {
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "structure_alphabet": {
+          "type": "string",
+          "minLength": 1,
+          "default": ".()"
+        }
+      },
+      "required": [
+        "alphabet",
+        "min_length",
+        "max_length",
+        "structure"
+      ]
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "$ref": "#/$defs/artifact"
+        },
+        "rna_expected": {
+          "$ref": "#/$defs/artifact"
+        },
+        "compound_expected": {
+          "$ref": "#/$defs/artifact"
+        },
+        "atol": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rtol": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "inputs",
+        "rna_expected",
+        "compound_expected",
+        "atol",
+        "rtol"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "similarity": {
+            "const": "cosine"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "normalization": {
+            "const": "l2"
+          }
+        }
+      }
+    }
+  ]
+}

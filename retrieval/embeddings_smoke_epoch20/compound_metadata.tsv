@@ -1,0 +1,3 @@
+ID	CompoundID	SMILES
+compound_000000	0	C#CCCC1(CCNCc2c[nH]c3[nH]c(N)nc(=O)c23)N=N1
+compound_000001	1	C#Cc1ccc(-c2nnc(NC(=O)c3ccc(N)cc3)o2)cc1
