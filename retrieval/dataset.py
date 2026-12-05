@@ -272,6 +272,48 @@ def compound_disjoint_split(
     return splits
 
 
+def released_cv_split(
+    frame: pd.DataFrame,
+    split_dir: PathLike = REPO_ROOT / "dataset_cv_best",
+    fold: int = 1,
+) -> CompoundDisjointSplits:
+    """Use the released backbone's exact compound lists, retaining global IDs.
+
+    Reject overlaps and incomplete coverage rather than silently excluding rows.
+    The caller must separately verify that its backbone corresponds to this fold.
+    """
+    if fold not in range(1, 6):
+        raise ValueError("Released CV fold must be between 1 and 5")
+    prepared = prepare_interaction_dataset(frame)
+    split_dir = Path(split_dir).expanduser().resolve()
+    compound_sets = {}
+    for name, suffix in (("train", "train"), ("validation", "valid"), ("test", "test")):
+        path = split_dir / f"smi_{suffix}{fold}.txt"
+        values = path.read_text().splitlines()
+        if not values or any(not value or value != value.strip() for value in values):
+            raise ValueError(f"Empty or malformed compound list: {path}")
+        if len(values) != len(set(values)):
+            raise ValueError(f"Duplicate compound in {path}")
+        compound_sets[name] = set(values)
+    for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
+        if compound_sets[left] & compound_sets[right]:
+            raise ValueError(f"Compound leakage in released CV lists: {left}/{right}")
+    source_compounds = set(prepared["SMILES"])
+    listed_compounds = set.union(*compound_sets.values())
+    if source_compounds != listed_compounds:
+        raise ValueError(
+            "Released CV lists do not exactly cover the source compounds: "
+            f"missing={len(source_compounds - listed_compounds)}, "
+            f"extra={len(listed_compounds - source_compounds)}"
+        )
+    splits = CompoundDisjointSplits(**{
+        name: prepared[prepared["SMILES"].isin(values)].reset_index(drop=True)
+        for name, values in compound_sets.items()
+    })
+    assert_compound_disjoint(splits)
+    return splits
+
+
 class InteractionIndex:
     """Index known positive and negative relationships by stable IDs.
 

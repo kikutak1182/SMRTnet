@@ -1,0 +1,7 @@
+# Overlay on the existing .venv-local and locked SMRTnet model runtime.
+# Install with --no-deps; do not upgrade shared torch/numpy dependencies.
+numpy==1.26.4
+torch-scatter==2.1.2+pt24cu118
+biopython==1.85
+einops==0.8.1
+ptflops==0.7.4

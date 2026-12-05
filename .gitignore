@@ -21,6 +21,7 @@ results/*_tmp.txt
 /retrieval/embeddings*/
 !/retrieval/embeddings_smoke_epoch20/
 /retrieval/evaluation/
+/retrieval/runs/
 
 # Generated model bundles; keep distribution instructions in Git
 /model_distribution/*
@@ -31,3 +32,6 @@ build/
 dist/
 *.egg-info/
 *.whl
+
+# Isolated local-structure experiment environment
+/.venv-local/
