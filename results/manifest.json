@@ -1,0 +1,115 @@
+{
+  "source_snapshot": "thesis_20261120",
+  "artifacts": [
+    {
+      "file": "ablation/figures/03_rna_structure_ablation.png",
+      "source": "result/thesis_20261120/figures/03_rna_structure_ablation.png",
+      "sha256": "5beb5e9f0ac9e301acdfcaeb714bf49fb666a190922a414ac1b7947af05293ed"
+    },
+    {
+      "file": "ablation/summary.csv",
+      "source": "result/thesis_20261120/data/03_rna_structure_ablation.csv",
+      "sha256": "fedc6ac84d46a731a8aee76225a9d0d363ac442c921fae28b1c4e5285d545a7f"
+    },
+    {
+      "file": "ann_accuracy/measurements.csv",
+      "source": "reports/real_rna_scale_20261117/index.csv",
+      "sha256": "9f16f6a1add4531c42e90ec25b4fda9110c2248daac1537a1b7969a43aaeffe5",
+      "omitted_columns": [
+        "host"
+      ]
+    },
+    {
+      "file": "ann_accuracy/reference_6129.csv",
+      "source": "result/thesis_20261120/data/08_index_reference_6129.csv",
+      "sha256": "778cf00626b6837704ff6e23090f4e304de7904cb3f35cdeff0d4152594589ab"
+    },
+    {
+      "file": "compound_to_rna/figures/01_compound_to_rna_cv.png",
+      "source": "result/thesis_20261120/figures/01_compound_to_rna_cv.png",
+      "sha256": "d67185a648ca9dbe254ad46410216b28eebdf2df6f23e3c1ab646f10b93c844f"
+    },
+    {
+      "file": "compound_to_rna/summary.csv",
+      "source": "result/thesis_20261120/data/01_compound_to_rna_cv.csv",
+      "sha256": "b581a03070d4dd2cf2f7aab31b607d8770d89e0409c5d6e2f47ebe78f08b2375"
+    },
+    {
+      "file": "external_benchmark/figures/04_external_benchmark.png",
+      "source": "result/thesis_20261120/figures/04_external_benchmark.png",
+      "sha256": "6392b2ce528f829851e651feaf52e49ca9f41297c0dbb23a76f63126f6548744"
+    },
+    {
+      "file": "external_benchmark/summary.csv",
+      "source": "result/thesis_20261120/data/04_external_benchmark.csv",
+      "sha256": "77eecd0401a0cd4599a14c39ab077dc7277e45b05757d716b2adbf23cddf0f62"
+    },
+    {
+      "file": "real_rna_search/encoding.csv",
+      "source": "result/thesis_20261120/data/10_real_rna_embedding.csv",
+      "sha256": "dca625b7aef8d47b3f296f4bb9487e4fe82e9ff88b57399a38a28f41e490f292"
+    },
+    {
+      "file": "real_rna_search/figures/09_real_rna_scale.png",
+      "source": "result/thesis_20261120/figures/09_real_rna_scale.png",
+      "sha256": "ebe6b6115eb393d46eef9a9001961e985734c8f87f68aed580cae72dced27bba"
+    },
+    {
+      "file": "real_rna_search/figures/10_real_rna_embedding.png",
+      "source": "result/thesis_20261120/figures/10_real_rna_embedding.png",
+      "sha256": "64be0e3abe19c4d1f7d398c6094129ab90ec0463b6ef8b45e874035075857118"
+    },
+    {
+      "file": "real_rna_search/summary.csv",
+      "source": "result/thesis_20261120/data/09_real_rna_scale.csv",
+      "sha256": "426b593ac43b27f0a2cf43a93fb4432e41874f921fc40d62840a4372f61e06f9"
+    },
+    {
+      "file": "rna_to_compound/figures/02_rna_to_compound_cv.png",
+      "source": "result/thesis_20261120/figures/02_rna_to_compound_cv.png",
+      "sha256": "e0f834b1777585f46581e6c6017d091f311439e0957e145f69715baa1c6183a5"
+    },
+    {
+      "file": "rna_to_compound/summary.csv",
+      "source": "result/thesis_20261120/data/02_rna_to_compound_cv.csv",
+      "sha256": "0865dabd34c36a9f895fc7f83ec2606d2454e6e0c5bf29db7ea6f84f627a3542"
+    },
+    {
+      "file": "scalability/cached_scoring.csv",
+      "source": "result/thesis_20261120/data/05_exhaustive_cached_scoring.csv",
+      "sha256": "5df8aa10e904b8af9115cf5861f815466d8932b1450c8d9c12891db150ab9ed0",
+      "omitted_columns": [
+        "host",
+        "job_id"
+      ]
+    },
+    {
+      "file": "scalability/catalogue_preparation.csv",
+      "source": "result/thesis_20261120/data/07_rna_catalogue_preparation.csv",
+      "sha256": "5eee529feeec324e1781222b95fd41acd67d819505216b7d90d91bf9550edea3",
+      "omitted_columns": [
+        "job_id"
+      ]
+    },
+    {
+      "file": "scalability/figures/07_rna_catalogue_preparation.png",
+      "source": "result/thesis_20261120/figures/07_rna_catalogue_preparation.png",
+      "sha256": "7baf5c1f7e34c629deb61f0a3bffc4094e1de1a051476dd61489a3a1f4855aed"
+    },
+    {
+      "file": "scalability/gpu_reference.csv",
+      "source": "result/thesis_20261120/data/06_smrtnet_gpu_full_forward.csv",
+      "sha256": "3ad0c8ae012c70c4e7263853e3cd9c7e09af4ae2baa61d80e52819d372c32932"
+    },
+    {
+      "file": "scalability/thread_comparison.csv",
+      "source": "reports/search_speed_20261126_1thread/summary.csv",
+      "sha256": "9c09a1eaf80fb42014c78f249830111d26aa0a4ca67855de8b1e489ec677006f",
+      "omitted_columns": [
+        "host",
+        "one_thread_job_id",
+        "two_threads_job_id"
+      ]
+    }
+  ]
+}

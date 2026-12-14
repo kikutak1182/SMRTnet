@@ -1,0 +1,12 @@
+[
+  {
+    "query_embedding": [0.8, 0.6],
+    "top_ids": ["rna_folded", "rna_open"],
+    "scores": [0.96, 0.8]
+  },
+  {
+    "query_embedding": [1.0, 0.0],
+    "top_ids": ["rna_open", "rna_folded"],
+    "scores": [1.0, 0.6]
+  }
+]

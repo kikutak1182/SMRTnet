@@ -1,0 +1,1 @@
+../scripts/hpc/run_compound_local.sh

@@ -1,1 +1,1 @@
-MYC_IRES	GUGGGGGCUUCGCCUCUGGCCCAGCCCUCAC	(((((((((..(((...)))..)))))))))
+raw/SMRTnet/MYC_IRES.txt

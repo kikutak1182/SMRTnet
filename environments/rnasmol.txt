@@ -1,0 +1,3 @@
+# Additional packages used with the locked model runtime and RNAsmol checkout.
+biopython==1.88
+torch-geometric==2.6.1

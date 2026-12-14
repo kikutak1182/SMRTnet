@@ -1,0 +1,7 @@
+# CPython 3.10 on Linux. Install in an isolated environment.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.0+cpu
+numpy==1.26.4
+pandas==1.5.3
+faiss-cpu==1.9.0
+pytest==9.1.1

@@ -1,16 +1,1 @@
-# Overlay on the existing .venv-local and locked SMRTnet model runtime.
-# torch-scatter wheel index: https://data.pyg.org/whl/torch-2.4.0+cu118.html
-torch-scatter==2.1.2+pt24cu118
-biopython==1.85
-einops==0.8.1
-ptflops==0.7.4
-ml-collections==0.1.1
-dm-tree==0.1.9
-absl-py==2.3.1
-wrapt==1.17.3
-edl-pytorch==0.0.2
-equiformer-pytorch==0.4.0
-openmm==8.1.1
-contextlib2==21.6.0
-beartype==0.18.5
-opt-einsum==3.4.0
+../environments/gerna-bind.txt

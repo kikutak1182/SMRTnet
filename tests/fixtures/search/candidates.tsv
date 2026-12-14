@@ -1,0 +1,5 @@
+rna_id	sequence	structure	x	y
+rna_folded	ACGUACGUACGUACGUACGUACGUACGUACG	(((.........................)))	0.6	0.8
+rna_west	UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU	...............................	-0.8	-0.6
+rna_open	ACGUACGUACGUACGUACGUACGUACGUACG	...............................	1.0	0.0
+rna_south	CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC	...............................	0.0	-1.0

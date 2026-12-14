@@ -1,0 +1,8 @@
+# Overlay for the RNAmigos2 compatibility environment; use its own venv.
+dgl==1.1.0
+rnaglib==2.0.4
+hydra-core==1.3.2
+omegaconf==2.3.0
+antlr4-python3-runtime==4.9.3
+loguru==0.7.3
+fr3d @ git+https://github.com/cgoliver/fr3d-python.git@5737050fbbc9a5de3ee98b79b320670a424684a6

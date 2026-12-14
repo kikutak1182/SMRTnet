@@ -1,0 +1,6 @@
+stage,windows,elapsed_s,peak_rss_mib,file,bytes
+RNA catalogue preparation,1000000,438.9695620816201,716.60546875,,
+Window catalogue,,,,windows.tsv,167785842
+Selected FASTA,,,,selected_windows.fasta,40888890
+RNAfold output,,,,folded.txt,81888890
+Source parent inventory,,,,parents.sqlite,2950750208

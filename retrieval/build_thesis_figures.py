@@ -7,6 +7,7 @@ from itertools import chain
 from pathlib import Path
 import json
 import math
+import os
 
 import matplotlib
 matplotlib.use('Agg')
@@ -15,17 +16,19 @@ from matplotlib.patches import Patch
 import matplotlib.pyplot as plt
 import numpy as np
 
-from retrieval.comparator_experiment import sha
+from retrieval.figure_inputs import FigureInputs, fields, selected_rows, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ROOT / 'retrieval/runs'
-REPORTS = ROOT / 'reports'
+ORIGINAL_OUTPUT = ROOT / 'result/thesis_20261120'
+RUNS = Path('runs')
+REPORTS = Path('reports')
 AUDIT = REPORTS / 'retrieval_validation_20261106'
 NATIVE = REPORTS / 'rnamigos_cv_20261117'
 REVERSE = REPORTS / 'reverse_retrieval_20261117'
 EXTERNAL = RUNS / 'external_benchmark_20261117_r2'
 SCALE = RUNS / 'real_rna_scale_20261117'
-LEGACY = ROOT.parent / 'rna-retrieval/artifacts/smrtnet_pair_timing_20261019'
+LEGACY = Path('reference')
+TIMING = Path('timing')
 
 METHODS = dict(model_c='Model C', smrtnet='SMRTnet', smartbind='SMARTBind', rnasmol='RNAsmol',
                deeprna='DeepRNA-DTI', rnamigos='RNAmigos2-Compat')
@@ -40,22 +43,6 @@ PLOT_LABELS = {
 BLUE, GRAY, INK = '#146775', '#b6c7d3', '#21333d'
 MIB = 2**20
 FOLDS = range(1, 6)
-
-
-def read(path):
-    return json.loads(path.read_text())
-
-
-def read_table(path, delimiter=','):
-    with path.open(newline='') as stream:
-        return list(csv.DictReader(stream, delimiter=delimiter))
-
-
-def verified(path):
-    value = read(path)
-    if value['status'] != 'passed':
-        raise ValueError(f'Unverified result: {path}')
-    return value
 
 
 def table(output, name, rows):
@@ -148,15 +135,29 @@ def folds(rows, keys, *, seeds=3):
     return out
 
 
-def cv_figures(output):
+def cv_figures(output, inputs):
     specs = [('recall100', 'Recall@100（%）', '%'), ('precision100', 'Precision@100（%）', '%'),
              ('recall500', 'Recall@500（%）', '%'), ('hit100', 'HitRate@100（%）', '%'),
              ('mrr500', 'MRR@500', '')]
     keys = [key for key, _, _ in specs]
-    base = read_table(AUDIT / 'baseline/seed_metrics.csv')
-    early = read_table(AUDIT / 'early_stopping/seed_metrics.csv')
-    summary = read(REPORTS / 'comparator_validation_20261109/comparison.json')
-    native = verified(NATIVE / 'compat_cv_verification.json')
+    columns = ('model', 'fold', 'seed', *keys)
+    base = inputs.table(AUDIT / 'baseline/seed_metrics.csv', *columns)
+    early = inputs.table(AUDIT / 'early_stopping/seed_metrics.csv', *columns)
+    summary_names = {
+        'smrtnet': 'SMRTnet',
+        'smartbind': 'SMARTBind',
+        'model_c': 'Proposed Bi-encoder (Model C)',
+        'rnasmol': 'RNAsmol',
+        'deeprna': 'DeepRNA-DTI (No Binding Site)',
+    }
+    summary = inputs.json(
+        REPORTS / 'comparator_validation_20261109/comparison.json',
+        lambda rows: [fields(row, 'method', *keys) for row in rows if row['method'] in summary_names.values()],
+    )
+    native = inputs.verified(
+        NATIVE / 'compat_cv_verification.json',
+        lambda row: fields(row, 'status', 'complete_runs', 'full_rna_candidates', 'test_compounds'),
+    )
     if (native['complete_runs'], native['full_rna_candidates'], native['test_compounds']) != (15, 6129, 207):
         raise ValueError('Incomplete RNAmigos2 CV')
     runs = {}
@@ -168,11 +169,20 @@ def cv_figures(output):
     for method in ('rnasmol', 'deeprna'):
         paths = [RUNS / f'comparator_cv_20261109/{method}/cv{f}/seed{s}/summary.json'
                  for f in FOLDS for s in (42, 43, 44)]
-        records = [verified(p) for p in paths]
+        records = [inputs.verified(
+            path, lambda row: dict(fields(row, 'status', 'fold', 'seed'),
+                                   test=fields(row['test'], *keys))
+        ) for path in paths]
         runs[method] = folds([dict(fold=r['fold'], seed=r['seed'], **r['test']) for r in records], keys)
-    runs['rnamigos'] = folds(read(NATIVE / 'compat_cv_folds.json'), keys)
-    native_summary = read(NATIVE / 'compat_cv_summary.json')
-    for method, record in zip(('smrtnet', 'smartbind', 'model_c', 'rnasmol', 'deeprna'), summary):
+    native_folds = inputs.json(NATIVE / 'compat_cv_folds.json', selected_rows('fold', 'seed', *keys))
+    runs['rnamigos'] = folds(native_folds, keys)
+    native_summary = inputs.json(
+        NATIVE / 'compat_cv_summary.json',
+        lambda row: dict(method=row['method'], forward=fields(row['forward'], *keys)),
+    )
+    summary_by_method = {row['method']: row for row in summary}
+    for method, name in summary_names.items():
+        record = summary_by_method[name]
         np.testing.assert_allclose([np.mean([r[key] for r in runs[method]]) for key in keys],
                                    [record[key] for key in keys], rtol=0, atol=1e-10)
     np.testing.assert_allclose([np.mean([r[key] for r in runs['rnamigos']]) for key in keys],
@@ -187,8 +197,8 @@ def cv_figures(output):
                  ('hit10', 'HitRate@10（%）', '%'), ('mrr', 'MRR', ''),
                  ('ef10', 'EF@10', '')]
     rev_keys = [key for key, _, _ in rev_specs]
-    verified(REVERSE / 'verification.json')
-    source = read(REVERSE / 'per_run.json')
+    inputs.verified(REVERSE / 'verification.json')
+    source = inputs.json(REVERSE / 'per_run.json', selected_rows('method', 'fold', 'seed', *rev_keys))
     rev = {method: folds([r for r in source if r['method'] == method], rev_keys,
                          seeds=1 if method == 'smrtnet' else 3)
            for method in METHODS if method != 'rnamigos'}
@@ -196,11 +206,11 @@ def cv_figures(output):
     for fold in FOLDS:
         for seed in (42, 43, 44):
             path = RUNS / f'rnamigos_reverse_20261117/cv/fold{fold}/seed{seed}/reverse_queries.json'
-            current = read(path)
+            current = inputs.json(path, selected_rows(*rev_keys))
             native_runs.append(dict(fold=fold, seed=seed,
                                     **{key: float(np.mean([r[key] for r in current])) for key in rev_keys}))
     rev['rnamigos'] = folds(native_runs, rev_keys)
-    expected_rev = read(NATIVE / 'reverse_comparison.json')
+    expected_rev = inputs.json(NATIVE / 'reverse_comparison.json', selected_rows('method', *rev_keys))
     for row in expected_rev:
         method = 'rnamigos' if row['method'] == native_summary['method'] else row['method']
         np.testing.assert_allclose([np.mean([r[key] for r in rev[method]]) for key in rev_keys],
@@ -212,10 +222,11 @@ def cv_figures(output):
     return runs, rev
 
 
-def ablation(output):
+def ablation(output, inputs):
     root = RUNS / 'local_cv200_20261025/report'
-    verified(root / 'summary_verification.json')
-    source = read_table(root / 'test_fold_means.tsv', '\t')
+    inputs.verified(root / 'summary_verification.json')
+    source = inputs.table(root / 'test_fold_means.tsv', 'condition', 'fold',
+                          'recall@100', 'recall@500', delimiter='\t')
     # Condition B in the thesis figure corresponds to Model C in the run records.
     conditions = [('A', 'A', 'A：局所構造分岐なし'), ('B', 'C', 'B：局所構造分岐あり')]
     fold_rows = {}
@@ -240,11 +251,21 @@ def ablation(output):
     save(figure, output, '03_rna_structure_ablation')
 
 
-def external(output):
+def external_inputs(value):
+    subsets = ('all_clean_pairs', 'unseen_compounds')
+    results = []
+    for row in value['results']:
+        runs = [{name: fields(run[name], 'auroc', 'average_precision', 'prevalence')
+                 for name in subsets} for run in row['runs']]
+        results.append(dict(method=row['method'], runs=runs, **fields(row, *subsets)))
+    return dict(fields(value, 'status', 'independent_score_and_metric_recomputation'), results=results)
+
+
+def external(output, inputs):
     path = EXTERNAL / 'results.json'
-    if not path.exists():
+    if not inputs.available(path):
         return False
-    result = verified(path)
+    result = inputs.verified(path, external_inputs)
     if not result['independent_score_and_metric_recomputation']:
         raise ValueError('External score replay missing')
     figure, axes = plt.subplots(2, 2, figsize=(11.5, 6.1), layout='constrained')
@@ -267,13 +288,23 @@ def external(output):
     return True
 
 
-def matched_scans(output):
-    paths = [output / 'data' / f'{method}.json' for method in ('model_c', 'smrtnet')]
-    if not all(p.exists() for p in paths):
+def timing_inputs(row):
+    return dict(
+        fields(row, 'status', 'method', 'cpu', 'threads', 'candidates', 'queries',
+               'k', 'p50_ms', 'p95_ms', 'total_scoring_seconds'),
+        times=[fields(hit, 'compound_id', 'ms') for hit in row['times']],
+        ready=fields(row['ready'], 'rss_bytes'),
+        memory=fields(row['memory'], 'rss_bytes', 'peak_rss_bytes'),
+    )
+
+
+def matched_scans(output, inputs):
+    paths = [TIMING / f'{method}.json' for method in ('model_c', 'smrtnet')]
+    if not all(inputs.available(path) for path in paths):
         return []
-    rows = [verified(p) for p in paths]
+    rows = [inputs.verified(path, timing_inputs) for path in paths]
     for key in ('host', 'cpu', 'threads', 'candidates', 'queries', 'k'):
-        if rows[0][key] != rows[1][key]:
+        if rows[0].get(key) != rows[1].get(key):
             raise ValueError(f'Unmatched scoring conditions: {key}')
     if [r['compound_id'] for r in rows[0]['times']] != [r['compound_id'] for r in rows[1]['times']]:
         raise ValueError('Unmatched search queries')
@@ -282,9 +313,13 @@ def matched_scans(output):
         ms = np.array([s['ms'] for s in r['times']])
         np.testing.assert_allclose([np.median(ms), np.percentile(ms, 95), ms.sum()/1000],
                                    [r['p50_ms'], r['p95_ms'], r['total_scoring_seconds']])
-        data.append(dict(method=r['method'], host=r['host'], cpu=r['cpu'], threads=r['threads'],
-                         candidates=r['candidates'], queries=r['queries'], k=r['k'], job_id=r['job_id'],
-                         p50_ms=r['p50_ms'], p95_ms=r['p95_ms'], total_s=r['total_scoring_seconds'],
+        identity = {'method': r['method']}
+        if 'host' in r:
+            identity['host'] = r['host']
+        identity.update(fields(r, 'cpu', 'threads', 'candidates', 'queries', 'k'))
+        if 'job_id' in r:
+            identity['job_id'] = r['job_id']
+        data.append(dict(identity, p50_ms=r['p50_ms'], p95_ms=r['p95_ms'], total_s=r['total_scoring_seconds'],
                          ready_rss_mib=r['ready']['rss_bytes']/MIB,
                          final_rss_mib=r['memory']['rss_bytes']/MIB,
                          peak_rss_mib=r['memory']['peak_rss_bytes']/MIB))
@@ -299,8 +334,14 @@ def matched_scans(output):
     return data
 
 
-def gpu_reference(output):
-    record = read(LEGACY / 'gpu_fp32/report.json')
+def gpu_reference(output, inputs):
+    record = inputs.json(
+        LEGACY / 'gpu_fp32/report.json',
+        lambda row: dict(fields(row, 'status', 'candidates', 'batch_size'),
+                         environment=fields(row['environment'], 'gpu'),
+                         actual_catalogue_scan=fields(row['actual_catalogue_scan'], 'samples',
+                                                      'median_ms', 'p95_ms', 'mean_ms')),
+    )
     if record['status'] != 'completed':
         raise ValueError('Incomplete SMRTnet GPU reference')
     aggregate = record['actual_catalogue_scan']
@@ -315,19 +356,26 @@ def gpu_reference(output):
     save(figure, output, '06_smrtnet_gpu_full_forward', folder='reference_figures')
 
 
-def database(output):
-    inventory = verified(SCALE / 'data/inventory.json')
-    prep = read(output / 'data/scale_prepare_accounting.json')
-    if prep['job_id'] != str(inventory['job_id']) or prep['exit_status'] or prep['failed']:
+def database(output, inputs):
+    inventory = inputs.verified(
+        SCALE / 'data/inventory.json',
+        lambda row: fields(row, 'status', 'unique_window_sequences', 'elapsed_seconds'),
+    )
+    prep = inputs.json(TIMING / 'scale_prepare_accounting.json',
+                       lambda row: fields(row, 'exit_status', 'failed', 'ru_maxrss_kib'))
+    job_id = inventory.get('job_id')
+    if (job_id is not None and prep['job_id'] != str(job_id)) or prep['exit_status'] or prep['failed']:
         raise ValueError('RNA catalogue job accounting differs from inventory')
     docs = [('windows.tsv', 'Window catalogue'), ('selected_windows.fasta', 'Selected FASTA'),
             ('folded.txt', 'RNAfold output'), ('parents.sqlite', 'Source parent inventory')]
-    rows = [dict(stage='RNA catalogue preparation', job_id=inventory['job_id'],
-                 windows=inventory['unique_window_sequences'], elapsed_s=inventory['elapsed_seconds'],
-                 peak_rss_mib=prep['ru_maxrss_kib']/1024)]
+    identity = {'stage': 'RNA catalogue preparation'}
+    if job_id is not None:
+        identity['job_id'] = job_id
+    rows = [dict(identity, windows=inventory['unique_window_sequences'],
+                 elapsed_s=inventory['elapsed_seconds'], peak_rss_mib=prep['ru_maxrss_kib']/1024)]
     for file, name in docs:
         path = SCALE / 'data' / file
-        rows.append(dict(stage=name, file=file, bytes=path.stat().st_size))
+        rows.append(dict(stage=name, file=file, bytes=inputs.size(path)))
     figure, axes = plt.subplots(1, 3, figsize=(12.8, 3.1), layout='constrained',
                                 gridspec_kw={'width_ratios': [1, 1, 2.1]})
     bars(axes[0], ['前処理'], [rows[0]['elapsed_s']/60], '処理時間（分）')
@@ -338,8 +386,16 @@ def database(output):
     save(figure, output, '07_rna_catalogue_preparation')
 
 
-def index_reference(output):
-    source = read(LEGACY / 'faiss_same_host.json')
+def index_reference(output, inputs):
+    source = inputs.json(
+        LEGACY / 'faiss_same_host.json',
+        lambda result: {'test': [
+            dict(fields(row, 'backend', 'options'),
+                 quality=fields(row['quality'], 'num_queries', 'mean_recall', 'min_recall'),
+                 latency=fields(row['latency'], 'single_median_ms', 'single_p95_ms'))
+            for row in result['test']
+        ]},
+    )
     figure, axes = plt.subplots(1, 2, figsize=(10.2, 3.3), layout='constrained')
     data = []
     labels = []
@@ -376,20 +432,39 @@ def retrieval_efficiency(output, scans, indexes, index_labels):
     save(figure, output, '05_retrieval_efficiency')
 
 
-def full_scale(output):
+def ann_index(path):
+    relative = Path(*Path(path).parts[-3:])
+    if len(relative.parts) != 3 or relative.parts[0] != 'ann' or relative.name != 'index.faiss':
+        raise ValueError(f'Unexpected ANN index path: {path}')
+    return relative
+
+
+def ann_selection(row):
+    return {'choices': {
+        trial: {method: {'path': str(ann_index(build['path']))} for method, build in methods.items()}
+        for trial, methods in row['choices'].items()
+    }}
+
+
+def full_scale(output, inputs):
     path = REPORTS / 'real_rna_scale_20261117'
-    if not (path / 'verification.json').exists():
+    if not inputs.available(path / 'verification.json'):
         return False
-    verified(path / 'verification.json')
+    inputs.verified(path / 'verification.json')
     sizes = (100000, 300000, 1000000)
     methods = ('flat', 'hnsw', 'ivf')
-    rows = [r for r in read_table(path / 'index.csv') if r['threads'] == '1']
-    online = [r for r in read_table(path / 'online.csv') if r['device'] == 'cpu']
-    selection = read(SCALE / 'ann/selection.json')['choices']
+    measured = inputs.table(path / 'index.csv', 'n', 'repeat', 'backend', 'threads',
+                            'p50_ms', 'p95_ms', 'peak_rss_bytes', 'index_bytes', 'ann_recall100')
+    online_measured = inputs.table(path / 'online.csv', 'n', 'repeat', 'backend',
+                                   'device', 'p95_ms', 'peak_rss_bytes')
+    rows = [r for r in measured if r['threads'] == '1']
+    online = [r for r in online_measured if r['device'] == 'cpu']
+    selection = inputs.json(SCALE / 'ann/selection.json', ann_selection)['choices']
     figures = []
     for r in rows:
         n, rep, method = int(r['n']), int(r['repeat']), r['backend']
-        build = verified(Path(selection[f'{n}_{rep}'][method]['path']).with_name('report.json'))
+        report = ann_index(selection[f'{n}_{rep}'][method]['path']).with_name('report.json')
+        build = inputs.verified(SCALE / report, lambda row: fields(row, 'status', 'build_seconds'))
         match = next(o for o in online if (o['n'], o['repeat'], o['backend']) ==
                      (str(n), str(rep), method))
         figures.append(dict(n=n, repeat=rep, index=method, search_p50_ms=float(r['p50_ms']),
@@ -428,7 +503,11 @@ def full_scale(output):
     save(fig, output, '09_real_rna_scale')
     embedding_rows = []
     for n in sizes:
-        chunks = [verified(SCALE / f'chunks/chunk{i:02d}.json') for i in range(1, n//50000 + 1)]
+        chunks = [inputs.verified(
+            SCALE / f'chunks/chunk{i:02d}.json',
+            lambda row: dict(fields(row, 'status', 'start', 'stop', 'seconds', 'torch_peak_allocated'),
+                             memory=fields(row['memory'], 'peak_rss_bytes')),
+        ) for i in range(1, n//50000 + 1)]
         if [(c['start'], c['stop']) for c in chunks] != [(i, i+50000) for i in range(0, n, 50000)]:
             raise ValueError('Incomplete embedding run coverage')
         embedding_rows.append(dict(windows=n, jobs=len(chunks),
@@ -446,34 +525,99 @@ def full_scale(output):
     return True
 
 
+def verify_csv(output, reference):
+    manifest = json.loads((reference / 'manifest.json').read_text(encoding='utf-8'))
+    original_data = Path('result') / manifest['source_snapshot'] / 'data'
+    verified_tables = []
+    for artifact in manifest['artifacts']:
+        source = Path(artifact['source'])
+        if source.parent != original_data or source.suffix != '.csv':
+            continue
+        expected = reference / artifact['file']
+        if sha256(expected) != artifact['sha256']:
+            raise ValueError(f'Published CSV checksum differs: {expected}')
+        with (output / 'data' / source.name).open(encoding='utf-8', newline='') as stream:
+            reader = csv.DictReader(stream)
+            omitted = set(artifact.get('omitted_columns', ()))
+            columns = [name for name in reader.fieldnames if name not in omitted]
+            generated_rows = [fields(row, *columns) for row in reader]
+        with expected.open(encoding='utf-8', newline='') as stream:
+            reader = csv.DictReader(stream)
+            if columns != reader.fieldnames or generated_rows != list(reader):
+                raise ValueError(f'Regenerated CSV differs from {expected}: {source.name}')
+        verified_tables.append(source.name)
+    if not verified_tables:
+        raise ValueError(f'No thesis CSV references found in {reference / "manifest.json"}')
+    return verified_tables
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'result/thesis_20261120')
-    output = parser.parse_args().output.resolve()
-    for name in ('data', 'figures'):
-        (output / name).mkdir(parents=True, exist_ok=True)
-    font = font_manager.FontProperties(family=['Noto Sans CJK JP', 'IPAexGothic', 'Hiragino Sans', 'Meiryo'])
-    try:
-        font_path = font_manager.findfont(font, fallback_to_default=False)
-    except ValueError as exc:
-        raise RuntimeError('Install a supported Japanese font, such as Noto Sans CJK JP, to render these figures.') from exc
-    family = font_manager.FontProperties(fname=font_path).get_name()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--inputs', type=Path, help='Replay a verified figure input archive (.json.gz)')
+    group.add_argument('--export-inputs', type=Path, help='Save the inputs to a new .json.gz file')
+    parser.add_argument('--output', type=Path, help='Directory for data, figures and status.json')
+    parser.add_argument('--runs-dir', type=Path, default=ROOT / 'retrieval/runs')
+    parser.add_argument('--reports-dir', type=Path, default=ROOT / 'reports')
+    companion = Path(os.environ.get('RNA_RETRIEVAL_ROOT', ROOT.parent / 'rna-retrieval'))
+    parser.add_argument('--reference-dir', type=Path,
+                        default=companion / 'artifacts/smrtnet_pair_timing_20261019')
+    parser.add_argument('--timing-dir', type=Path, help='Directory containing the three timing input JSON files')
+    parser.add_argument('--font-file', type=Path, help='Path to a Japanese font file')
+    parser.add_argument('--verify-against', type=Path, help='Verify regenerated CSVs against a results directory')
+    args = parser.parse_args()
+    if (args.inputs or args.export_inputs) and args.output is None:
+        parser.error('--inputs and --export-inputs require --output')
+    if args.export_inputs and args.export_inputs.exists():
+        parser.error(f'Input archive already exists: {args.export_inputs}')
+    output = (args.output or ORIGINAL_OUTPUT).resolve()
+    timing = args.timing_dir
+    if timing is None:
+        timing = output / 'data'
+        if not (timing / 'scale_prepare_accounting.json').is_file():
+            timing = ORIGINAL_OUTPUT / 'data'
+    inputs = FigureInputs(
+        {'runs': args.runs_dir, 'reports': args.reports_dir, 'reference': args.reference_dir, 'timing': timing},
+        archive=args.inputs, record=args.export_inputs is not None,
+    )
+
+    if args.font_file:
+        font_manager.fontManager.addfont(args.font_file)
+        font = font_manager.FontProperties(fname=args.font_file)
+    else:
+        font = font_manager.FontProperties(family=['Noto Sans CJK JP', 'IPAexGothic', 'Hiragino Sans', 'Meiryo'])
+        try:
+            font = font_manager.FontProperties(fname=font_manager.findfont(font, fallback_to_default=False))
+        except ValueError as exc:
+            raise RuntimeError('Install Noto Sans CJK JP or pass --font-file.') from exc
+    family = font.get_name()
     plt.rcParams.update({'font.family': [family, 'DejaVu Sans'], 'font.size': 9.5, 'text.color': INK,
                          'axes.labelcolor': INK, 'axes.edgecolor': '#92a2ad'})
-    cv_figures(output)
-    ablation(output)
-    external_done = external(output)
-    scans = matched_scans(output)
-    gpu_reference(output)
-    database(output)
-    indexes, index_labels = index_reference(output)
+    for name in ('data', 'figures'):
+        (output / name).mkdir(parents=True, exist_ok=True)
+    cv_figures(output, inputs)
+    ablation(output, inputs)
+    external_done = external(output, inputs)
+    scans = matched_scans(output, inputs)
+    gpu_reference(output, inputs)
+    database(output, inputs)
+    indexes, index_labels = index_reference(output, inputs)
     if scans:
         retrieval_efficiency(output, scans, indexes, index_labels)
-    scale_done = full_scale(output)
+    scale_done = full_scale(output, inputs)
     status = dict(cv_six_methods='complete', ablation='complete', external_5_methods=external_done,
                   matched_cpu_scoring=bool(scans), large_db_preprocessing='complete',
                   large_db_search_and_index=scale_done,
-                  figure_png_sha256={p.name: sha(p) for p in sorted((output / 'figures').glob('*.png'))})
+                  figure_png_sha256={p.name: sha256(p) for p in sorted((output / 'figures').glob('*.png'))})
+    if args.verify_against:
+        status['verified_csv'] = verify_csv(output, args.verify_against)
+    if args.inputs or args.export_inputs:
+        if not (external_done and scans and scale_done):
+            raise ValueError('A portable reproduction requires all thesis analysis inputs')
+        if args.export_inputs:
+            status['input_archive_sha256'] = inputs.export(args.export_inputs)
+        else:
+            status['input_archive_sha256'] = sha256(args.inputs)
     (output / 'status.json').write_text(json.dumps(status, indent=2)+'\n')
     print(json.dumps(status, indent=2))
 

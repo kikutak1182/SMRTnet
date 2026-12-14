@@ -1,0 +1,4 @@
+index,options,candidates,queries,p50_ms,p95_ms,overlap_percent,minimum_overlap_percent
+Flat,{},6129,34,0.2453845,0.26178465,100.0,100.0
+IVF Flat (nprobe=48),"{'nlist': 100, 'nprobe': 48}",6129,34,0.148147,0.1766673,99.99411764705883,99.8
+IVF Flat (nprobe=24),"{'nlist': 100, 'nprobe': 24}",6129,34,0.117124,0.14285964999999998,99.58235294117647,94.0

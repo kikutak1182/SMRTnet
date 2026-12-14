@@ -1,0 +1,2 @@
+method,gpu,queries,candidates,batch_size,p50_s,p95_s,sum_s
+SMRTnet,NVIDIA RTX A6000,34,6129,128,8.075520785,10.653500391149995,269.658570157

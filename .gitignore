@@ -15,6 +15,24 @@ results/SMRTnet_model/*.pth
 # Local experiment outputs
 results/test/
 results/*_tmp.txt
+/runs/*
+!/runs/README.md
+/reports/
+/result/
+/reproduction-export/
+/checkpoints/*
+!/checkpoints/README.md
+/data/processed/
+/data/embeddings/
+/data/indexes/
+/data/raw/transcripts/
+/data/raw/compound_libraries/
+
+# Historical working notes and the maintained distribution links
+/docs_model/*.md
+!/docs_model/model_distribution_spec.md
+/retrieval/*.md
+!/retrieval/README.md
 
 # Retrieval training outputs (keep the small bundle verification fixture)
 /retrieval/checkpoints/
@@ -35,3 +53,6 @@ dist/
 
 # Isolated local-structure experiment environment
 /.venv-local/
+/.venv-cpu/
+/.venv-figures/
+/.pytest_cache/

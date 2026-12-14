@@ -56,15 +56,15 @@ def environment(root):
     inherited=[ROOT/".venv-local/lib/python3.10/site-packages",ROOT.parent/"rna-retrieval/.model-runtime/venv/lib/python3.10/site-packages"]
     (sites/"rnamigos_readonly_inherited.pth").write_text('\n'.join(map(str,inherited))+'\n')
     uv=str(Path.home()/'.local/bin/uv')
-    command=[uv,'pip','install','--python',str(runtime/'bin/python'),'--no-deps',
-        'dgl==1.1.0','rnaglib==2.0.4','hydra-core==1.3.2','omegaconf==2.3.0','antlr4-python3-runtime==4.9.3','loguru==0.7.3']
-    subprocess.run(command,check=True)
-    # User-provided mmCIF route is explicitly supported by the official repository.
-    subprocess.run([uv,'pip','install','--python',str(runtime/'bin/python'),'--no-deps',
-        'git+https://github.com/cgoliver/fr3d-python.git'],check=True)
+    requirements = ROOT / "environments/rnamigos2.txt"
+    subprocess.run(
+        [uv, "pip", "install", "--python", str(runtime / "bin/python"),
+         "--no-deps", "-r", str(requirements)],
+        check=True,
+    )
     packages=subprocess.check_output([str(runtime/'bin/python'),'-m','pip','list','--format=json'],text=True)
     dump(root/'environment.json',dict(status='installed',packages=json.loads(packages),
-        source_commit=COMMIT,conditions='PyTorch2.4 compatibility environment; DGL1.1 and rnaglib2.0.4; strict native weight loading required',
+        source_commit=COMMIT,requirements_sha256=sha(requirements),conditions='PyTorch2.4 compatibility environment; DGL1.1 and rnaglib2.0.4; strict native weight loading required',
         shared_environments_unchanged=True))
 
 
