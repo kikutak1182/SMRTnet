@@ -2,6 +2,8 @@
 
 | 課題 | 実行コード | 集計 |
 | --- | --- | --- |
+| 検索4手法の再集計 | [CPU で照合](../docs/search.md) | [検索結果](../README.md#公開5分割の検索結果) |
+| RiboPrint と事前選別 | [学習](dual_inductive.md) · [選別](riboprint_prefilter/README.md) | [入力比較](../results/riboprint/README.md) · [計測](../results/riboprint_prefilter/README.md) |
 | RiboGraphと比較手法の化合物→RNA検索 | [compound_to_rna/](compound_to_rna/) | [結果](../results/compound_to_rna/) |
 | RiboGraphと比較手法のRNA→化合物検索 | [rna_to_compound/](rna_to_compound/) | [結果](../results/rna_to_compound/) |
 | 双方向対照学習・Cold RNA | [実行手順](rna_to_compound/bidirectional.md) | [追加実験の結果](../results/bidirectional_20261215/README.md) |

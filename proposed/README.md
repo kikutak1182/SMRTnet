@@ -1,9 +1,11 @@
 # 提案手法
 
-**RiboGraph** は [Predictor](predictor/) でSMRTnet由来の特徴とRNAの局所構造グラフを組み合わせ、L2正規化したベクトルを出力します。**RiboAnchor** は [訓練例との類似度](../retrieval/dual_landmarks.py) を使い、RNAと化合物を独立に320次元に射影します。どちらも内積で候補の順位を決めます。
+**RiboGraph** は [Predictor](predictor/) でSMRTnet由来の特徴とRNAの局所構造グラフを組み合わせ、L2正規化したベクトルを出力します。**RiboAnchor** は [訓練例との類似度](../retrieval/dual_landmarks.py) を使い、RNAと化合物を独立に320次元に射影します。**RiboPrint** は固定した SMRTnet 特徴に k-mer と分子指紋を加えます。3手法とも内積で順位を決めます。
 
 | 手順 | 入口 |
 | --- | --- |
+| 3手法の検索 | [検索ツール](../docs/search.md) |
+| RiboPrintの学習 | [実験手順](../experiments/dual_inductive.md) の `masked` 条件 |
 | RiboGraphの学習 | `python -m retrieval.local_experiment --help` |
 | RiboGraphの生入力の符号化 | [local_inference.py](predictor/local_inference.py) の `LocalRetrievalModel` |
 | RiboAnchorの学習・圧縮 | [実験手順](../experiments/dual_retrieval.md) ・ [学習](../retrieval/dual_refine.py) ・ [射影と出力](../retrieval/dual_pack.py) |
@@ -12,7 +14,7 @@
 | 厳密索引・IVF索引 | [索引構築と検索](retrieval/README.md) |
 | 研究条件での評価 | [実験一覧](../experiments/README.md) |
 
-[手法名・実験IDと評価条件](../docs/evaluation.md) ・ [公開5分割での比較結果](../results/dual_encoder_20261218/README.md)
+[手法名・実験IDと評価条件](../docs/evaluation.md) ・ [公開5分割での比較結果](../results/README.md)
 
 ## 既存特徴で入力を確認
 

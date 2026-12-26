@@ -1,50 +1,27 @@
-# RNA–Compound Retrieval
+# RNA・化合物検索
 
-RNAと化合物を別々にベクトル化し、内積で相手候補を順位付けする2つのbi-encoderを扱います。
+**Box 版は ZIP を展開し、`SMRTnet/search.html` をブラウザで開きます。** 分割と検索項目を選び、手法名で並べ替えます。候補 ID を押すと逆方向に検索できます。結果は CSV で保存できます。
 
-| 手法 | 何を特徴にするか | 実装・実験 |
-| --- | --- | --- |
-| **RiboGraph** | RNAの局所二次構造をグラフで表し、SMRTnet由来の特徴に加えます。 | [グラフ構築](proposed/predictor/local_graph.py) ・ [エンコーダ](proposed/predictor/local_encoder.py) ・ [評価条件](docs/evaluation.md) |
-| **RiboAnchor** | 訓練例を基準に、RNAの配列・構造のk-merや化合物の構造指紋の類似度を使って320次元に埋め込みます。 | [特徴量](retrieval/multiview_rna.py) ・ [エンコーダ](retrieval/dual_portable.py) ・ [学習と検索](experiments/dual_retrieval.md) |
+## 公開5分割の検索結果
 
-[公開5分割での精度・検索時間の比較](results/dual_encoder_20261218/README.md) と [旧名称・実験IDの対応表](docs/evaluation.md#手法名と実験id) を参照してください。
+| 手法 | 順位の決め方 | 化合物→RNA Recall@100 | RNA→化合物 Recall@5 |
+| --- | --- | ---: | ---: |
+| [SMRTnet](baselines/SMRTnet/README.md) | ペアごとに交差注意で採点 | 22.08% | 53.41% |
+| [RiboGraph](proposed/predictor/local_encoder.py) | SMRTnet 特徴と RNA 局所構造グラフ | 54.38% | 36.53% |
+| [RiboAnchor](experiments/dual_retrieval.md) | 訓練例との類似度を320次元に圧縮 | **64.59%** | 60.83% |
+| [RiboPrint](results/riboprint/README.md) | SMRTnet 特徴に RNA の k-mer と化合物の Morgan 指紋を追加 | 62.67% | **70.53%** |
 
-## 構成
+候補は全6,129 RNA、逆方向は各分割のテスト化合物32〜49件です。既知陽性のうち上位に入った割合をクエリごとに求め、各分割の平均を等重みで集計しました。訓練とテストで RNA は重複します。
 
-| パス | 内容 |
-| --- | --- |
-| [proposed/](proposed/) | Bi-encoder、埋め込み出力、ベクトル検索 |
-| [retrieval/](retrieval/) | RiboAnchorの実装、両手法の実験・集計コード |
-| [baselines/](baselines/) | 比較手法の出典、使用コミット、評価条件 |
-| [data/](data/) | 公開データ、CV分割、検索検証用カタログ |
-| [experiments/](experiments/) | 学習・評価・計測を再実行する入口 |
-| [results/](results/) | 論文用の集計表、図、出典とハッシュ |
-| [tests/](tests/) | CPUで実行できる検索fixtureと既存の回帰テスト |
-| [environments/](environments/) ・ [scripts/hpc/](scripts/hpc/) | 依存関係とジョブ起動 |
-| [runs/](runs/) ・ [checkpoints/](checkpoints/) | ローカルの実行成果物と学習済み重み |
-| [docs/](docs/) | 評価条件、入力形式、配布仕様 |
+## CPU で検索
 
-既存の `python -m retrieval.…`、`bash retrieval/…sh`、SMRTnetのルートスクリプトも従来のパスで起動できます。保存済みの実験計画が参照するパスは互換リンクで維持しています。元のSMRTnetの利用方法は [公開版README](baselines/SMRTnet/README.md) を参照してください。
-
-## CPUで検索を確認
-
-Python 3.10の環境から実行します。付属の小さな人工データで、RNA IDとベクトルの行順、厳密検索とIVFの順位、索引の再読み込みを確認できます。
+Box 版の `SMRTnet/` で実行します。Git 版では ZIP 内の `data/embeddings/search/` を同じ場所に配置してください。
 
 ```sh
-python3.10 -m venv .venv-cpu
-.venv-cpu/bin/python -m pip install -r environments/cpu-tests.txt
-OMP_NUM_THREADS=1 .venv-cpu/bin/python -m pytest tests/test_search_fixture.py
+python -m pip install numpy==1.26.4
+python -m retrieval.search --compound 3 -k 5
+python -m retrieval.search --rna 5568 -k 5
+python -m retrieval.verify_search
 ```
 
-## 別サーバーで図表を再生成
-
-解析入力アーカイブと [CPU解析環境](environments/figures.txt) を使って、保存済み実験のCSVと図を再生成できます。受領後の照合方法、Boxで共有するファイル、学習を移行する場合の追加資産は [再現・共有手順](docs/reproduction.md) に記載しています。
-
-## 学習から評価まで
-
-1. [実験環境](environments/README.md) に従い、依存環境を準備します。RiboGraphには対応するfoldの公開重みも必要です。
-2. [提案手法](proposed/README.md) の入口から学習し、RNAと化合物の埋め込みを出力します。
-3. [検索](proposed/retrieval/README.md) の手順で同じ埋め込みに厳密索引またはIVF索引を作ります。
-4. [実験一覧](experiments/README.md) に沿って評価し、集計を [既存結果](results/README.md) と照合します。
-
-本実験に必要な学習済み重み、特徴キャッシュ、一部の比較手法の資産は別途取得します。必要な環境、利用する分割、評価範囲は [実験一覧](experiments/README.md) に記載しています。
+[検索手順・新規入力](docs/search.md) · [主な実験と結果](results/README.md) · [手法と評価条件](docs/evaluation.md) · [学習・再現](experiments/README.md) · [配布版の作成](docs/box.md)

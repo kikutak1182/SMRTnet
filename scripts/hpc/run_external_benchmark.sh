@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-repo_root="${SMRTNET_ROOT:-/home/kikutakyohei/SMRTnet}"
+repo_root="${SMRTNET_ROOT:-$PWD}"
+other_root="${RNA_RETRIEVAL_ROOT:-$(dirname -- "$repo_root")/rna-retrieval}"
 experiment_root="${EXTERNAL_ROOT:-$repo_root/retrieval/runs/external_benchmark_20261117_r2}"
-other_root="$(dirname -- "$repo_root")/rna-retrieval"
 comparator_root="$repo_root/retrieval/runs/comparator_cv_20261109"
 runtime_method="${1:?runtime required}"
 shift
@@ -15,7 +15,6 @@ export HF_HOME="$experiment_root/runtime/cache/huggingface"
 export MPLCONFIGDIR="$experiment_root/runtime/cache/matplotlib"
 export XDG_CACHE_HOME="$experiment_root/runtime/cache"
 export TORCH_HOME="$other_root/.smartbind-runtime/cache/torch"
-export PATH="/opt/age/bin/lx-amd64:/home/condauser/miniforge3/envs/prokka-1.14.5/bin:$PATH"
 if [[ -n "${SGE_HGR_TASK_gpu:-${SGE_HGR_gpu:-}}" && -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
     export CUDA_VISIBLE_DEVICES=0
 fi

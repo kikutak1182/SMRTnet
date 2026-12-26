@@ -1,0 +1,11 @@
+unit,condition,total,graph_only,anchor_only,both,neither,graph,anchor,either
+pair,c2r,2594,122,186,101,2185,223,287,409
+zero_hit_query,c2r,23,1,5,3,14,4,8,9
+six_conditions_neither,c2r,405,4,16,2,383,6,18,22
+pair,r2c,1139,128,275,91,645,219,366,494
+zero_hit_query,r2c,966,108,243,69,546,177,312,420
+six_conditions_neither,r2c,405,21,85,3,296,24,88,109
+print_neither,both_directions,1067,27,64,12,964,39,76,103
+print_neither,any_direction,1067,133,254,111,569,244,365,498
+six_conditions_neither,both_directions,405,0,12,0,393,0,12,12
+six_conditions_neither,any_direction,405,22,86,8,289,30,94,116

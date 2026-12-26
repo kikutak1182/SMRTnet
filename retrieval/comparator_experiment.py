@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -19,7 +20,7 @@ from retrieval.retrieval_validation_audit import catalogue, early_selection
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = REPO / "retrieval/runs/comparator_cv_20261109"
-RNAFOLD = Path("/home/condauser/miniforge3/envs/prokka-1.14.5/bin/RNAfold")
+RNAFOLD = os.environ.get("RNAFOLD") or "RNAfold"
 RNAFM_WEIGHTS = REPO.parent / "rna-retrieval/.smartbind-runtime/cache/torch/hub/checkpoints/RNA-FM_pretrained.pth"
 SEEDS = (42, 43, 44)
 CONDITIONS = {"rnasmol": "public-code_no-augmentation_native-RNAfold",
@@ -171,6 +172,9 @@ def metrics(scores, ids, data):
 def prepare(root):
     job_required()
     check_protocol(root)
+    rnafold = shutil.which(RNAFOLD)
+    if not rnafold:
+        raise FileNotFoundError("Set RNAFOLD or add RNAfold to PATH")
     import torch
     from rdkit import Chem
     from torch_geometric.data import Data
@@ -178,7 +182,7 @@ def prepare(root):
     data = catalogue()
     sequences = sorted({s for s, _ in data["rnas"]})
     fasta = "".join(f">seq_{i}\n{s.replace('U', 'T')}\n" for i, s in enumerate(sequences))
-    result = subprocess.run([str(RNAFOLD), "-d2", "--noPS"], input=fasta, text=True, capture_output=True, check=True)
+    result = subprocess.run([rnafold, "-d2", "--noPS"], input=fasta, text=True, capture_output=True, check=True)
     lines = result.stdout.splitlines()
     folded = {}
     for index, line in enumerate(lines):
@@ -228,8 +232,8 @@ def prepare(root):
         source_positive_pairs=int(pairs[:, 2].sum()), source_label0_pairs=int((pairs[:, 2] == 0).sum()),
         no_candidate_dropped=True, native_adjacency_differs_from_rdkit=graph_differences,
         adjacency_policy="Retain public implementation; no unreported repair", feature_sha256=sha(feature_dir / "rnasmol.pt"),
-        RNAfold_version=subprocess.check_output([str(RNAFOLD), "--version"], text=True).strip(),
-        RNAfold_binary_sha256=sha(RNAFOLD), elapsed_seconds=time.time() - started))
+        RNAfold_version=subprocess.check_output([rnafold, "--version"], text=True).strip(),
+        RNAfold_binary_sha256=sha(rnafold), elapsed_seconds=time.time() - started))
     print(json.dumps(json.loads((feature_dir / "verification.json").read_text())), flush=True)
 
 

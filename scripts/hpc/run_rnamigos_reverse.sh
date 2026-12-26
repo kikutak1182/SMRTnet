@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-repo_root="${SMRTNET_ROOT:-/home/kikutakyohei/SMRTnet}"
+repo_root="${SMRTNET_ROOT:-$PWD}"
+other_root="${RNA_RETRIEVAL_ROOT:-$(dirname -- "$repo_root")/rna-retrieval}"
 experiment_root="${RNAMIGOS_ROOT:-$repo_root/retrieval/runs/rnamigos_reverse_20261117}"
-other_root="$(dirname -- "$repo_root")/rna-retrieval"
 export PYTHONPATH="$repo_root:$other_root/src:$experiment_root/source:$repo_root/retrieval/runs/comparator_cv_20261109/sources/rnafm:$repo_root/retrieval/runs/comparator_cv_20261109/sources/rhofold"
 export LD_LIBRARY_PATH="$other_root/.model-runtime/system-libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export OMP_NUM_THREADS="${NSLOTS:-2}" MKL_NUM_THREADS="${NSLOTS:-2}" OPENBLAS_NUM_THREADS="${NSLOTS:-2}"

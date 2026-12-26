@@ -1,4 +1,6 @@
-# RiboGraph・RiboAnchor・RiboPrintの評価条件
+# 手法と評価条件
+
+[SMRTnet](../baselines/SMRTnet/README.md) は各ペアの特徴を交差注意で組み合わせ、分類器でスコアを求めます。検索版では公開重みによるテストペアの保存値を使います。以下の3手法は RNA と化合物を別々にベクトル化し、内積で候補を順位付けします。
 
 ## 手法名と実験ID
 
@@ -12,7 +14,7 @@
 
 ## RiboPrint
 
-SMRTnetの交差注意の前に取り出した4特徴を固定し、RNA側には配列と配列・構造の組のk-mer計数、化合物側には通常のMorganとFeature Morganの計数指紋を加えます。学習時のRNA候補はそのfoldの訓練陽性に含まれるものに限ります。公開5分割の化合物→RNAでは全6,129件に対するRecall@100が62.67%、逆方向では各foldのテスト化合物に対するRecall@5が70.53%でした。12月24日のローカル集計は `runs/smrtnet4_20261224/comparison/` にあります。
+SMRTnetの交差注意の前に取り出した4特徴を固定し、RNA側には配列と配列・構造の組のk-mer計数、化合物側には通常のMorganとFeature Morganの計数指紋を加えます。学習時のRNA候補はそのfoldの訓練陽性に含まれるものに限ります。公開5分割の化合物→RNAでは全6,129件に対するRecall@100が62.67%、逆方向では各foldのテスト化合物に対するRecall@5が70.53%でした。[入力別の比較と3手法の集計](../results/riboprint/README.md)
 
 ## RiboGraph
 

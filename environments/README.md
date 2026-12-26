@@ -1,5 +1,7 @@
 # 実行環境
 
+[Box 版の ID 検索](../docs/search.md) は Python 3.10 と NumPy 1.26.4、新規入力には [追加依存](search-encoder.txt) を使います。
+
 Python 3.10を使用します。各手法の仮想環境を分け、実験に対応する依存定義を選びます。
 
 | 用途 | 定義 |

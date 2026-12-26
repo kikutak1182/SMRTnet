@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "retrieval/runs/real_rna_scale_20261117"
 SOURCES = ("rfam", "noncode", "refseq", "mirbase", "gtrnadb")
 BASE = "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-database/"
-RNAFOLD = "/home/condauser/miniforge3/envs/prokka-1.14.5/bin/RNAfold"
+RNAFOLD = os.environ.get("RNAFOLD") or "RNAfold"
 
 
 def sha(path):

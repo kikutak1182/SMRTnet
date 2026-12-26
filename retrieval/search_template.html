@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>RNA・化合物検索 | SMRTnet</title>
+<style>
+:root{--ink:#132e38;--muted:#506771;--line:#d4e1e1;--teal:#006d63;--light:#e3f5ef}
+*{box-sizing:border-box}
+body{font:14px/1.6 system-ui,sans-serif;color:var(--ink);background:#f3f6f6;margin:0}
+main{max-width:1200px;margin:auto;padding:30px 28px}
+header,section,.tools,.result{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+header,.result{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:.03em}
+h2{font-size:18px}
+small,p{font-size:13px;color:var(--muted)}
+header small{font-weight:600;color:var(--teal)}
+section,.panel{background:white;border:1px solid var(--line);border-radius:12px;margin-top:18px;overflow:hidden}
+section{padding:17px 20px;align-items:end}
+label{font-weight:600;font-size:12px;color:var(--muted)}
+label.grow{flex:1;min-width:155px}
+input,button,select{font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #b8cbca;border-radius:7px;padding:8px 12px}
+label input,label select{display:block;margin-top:5px;width:100%;height:40px}
+button,select{cursor:pointer}
+button:hover{background:var(--light)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f4b15d}
+#info{margin:0 20px;padding:15px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px}
+code{font-size:13px;font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
+#info strong{background:var(--ink);color:white;border-radius:6px;padding:5px 11px}
+.result{padding:16px 20px}
+.tools{gap:10px}
+#export{color:white;background:var(--teal);border:none;font-weight:600}
+#export:hover{background:#054940}
+.scroll{max-height:61vh;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:10px;white-space:nowrap;border-bottom:1px solid #e4ebeb}
+th{position:sticky;top:0;background:#edf2f2;color:var(--muted);font-size:12px}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}
+td:first-child,th:first-child{padding-left:20px}
+td:last-child,th:last-child{padding-right:20px}
+td:nth-child(2){min-width:268px;width:43%;white-space:normal}
+td code{font-size:12px}
+td button,th button{border:none;background:transparent;font-weight:700;padding:4px;font-size:13px;color:var(--teal)}
+th button{color:inherit}
+td.sorted{background:#edf9f6;font-weight:700;color:var(--teal)}
+th.sorted{background:var(--teal);color:white}
+th.sorted button:hover{background:#054940}
+tr:hover td{background:#f3faf9}
+.hit{padding:3px 7px;border-radius:6px;color:var(--teal);font-weight:700;background:var(--light)}
+.unknown{color:var(--muted)}
+#note{margin:12px 3px}
+@media(max-width:740px){main{padding:15px}section{gap:10px;padding:12px}.grow{flex-basis:100%}h1{font-size:22px}.result{padding:12px}.scroll{max-height:65vh}}
+</style>
+<main>
+<header>
+<div><h1>RNA・化合物検索</h1><p>公開5分割のテスト化合物と6,129件のRNAを、4手法で比較できます。</p></div>
+<small>SMRTnet　/　オフライン版</small>
+</header>
+<section aria-label="検索条件">
+<label>検索方向<select id="side"><option value="compound">化合物 → RNA</option><option value="rna">RNA → 化合物</option></select></label>
+<label>分割<select id="fold"></select></label>
+<label class="grow">絞り込み<input type="search" id="filter" placeholder="ID または SMILES の一部"></label>
+<label class="grow">検索する項目<select id="query"></select></label>
+</section>
+<div class="panel">
+<div id="info"><strong id="identifier"></strong><code id="record"></code></div>
+<div class="result">
+<div><h2 id="heading"></h2><p id="counts" aria-live="polite"></p></div>
+<div class="tools">
+<select aria-label="表示件数" id="limit"><option>5</option><option>10</option><option>20</option><option>100</option><option>500</option></select>
+<button id="export">CSVを保存 ↓</button>
+</div>
+</div>
+<div class="scroll">
+<table>
+<thead><tr id="headers"><th>候補 ID</th><th id="detail"></th><th>元データ</th><th>スコア</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+<p id="note">手法名を押すと、その手法の順位で並べ替えます。候補 ID を押すと逆方向で検索できます。スコアは選択中の手法の値です。未測定ペアの結合は確認されていません。</p>
+</main>
+<script type="application/json" id="data">__CATALOGUE__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const db = JSON.parse($("data").textContent);
+const names = {riboprint:"RiboPrint", riboanchor:"RiboAnchor", ribograph:"RiboGraph", smrtnet:"SMRTnet"};
+const rnaIDs = db.rnas.map((_, i) => i);
+const reverse = () => $("side").value === "rna";
+const label = (rna, id) => (rna ? "R" : "C") + id;
+const text = (rna, id) => rna ? db.rnas[id].join("\n") : db.compounds[id];
+const fold = () => db.folds[Number($("fold").value) - 1];
+let model = "riboprint", csv = [];
+db.folds.forEach((_, i) => $("fold").add(new Option("Fold " + (i+1), i+1)));
+for (const [key, title] of Object.entries(names)) {
+  const th = document.createElement("th");
+  const button = document.createElement("button");
+  button.textContent = title;
+  th.id = key;
+  button.onclick = () => {model = key; show();};
+  th.append(button);
+  $("headers").append(th);
+}
+
+function scoresFor(key) {
+  const scores = fold().scores;
+  if (typeof scores[key] === "string") {
+    const raw = atob(scores[key]), bytes = new Uint8Array(raw.length);
+    for (let i=0; i<raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    scores[key] = new DataView(bytes.buffer);
+  }
+  return scores[key];
+}
+
+function show() {
+  const rev = reverse(), candidates = rev ? fold().test : rnaIDs;
+  const nr = db.rnas.length;
+  $("rows").replaceChildren();
+  $("detail").textContent = rev ? "SMILES" : "配列・二次構造";
+  $("export").disabled = !$("query").value;
+  if ($("export").disabled) {
+    csv = [];
+    $("identifier").textContent = "—";
+    $("record").textContent = $("counts").textContent = "";
+    $("heading").textContent = "該当なし。分割か検索条件を変更してください。";
+    return;
+  }
+  const q = Number($("query").value), i = fold().test.indexOf(q);
+  $("identifier").textContent = label(rev,q);
+  $("record").textContent = text(rev,q);
+  const ranks = {};
+  let order, selected;
+  for (const key of Object.keys(names)) {
+    const buf = scoresFor(key);
+    const values = candidates.map((id,j) => buf.getFloat32(4*(rev ? j*nr+q : i*nr+id), true));
+    const sorted = values.map((_,j) => j).sort((a,b) => values[b]-values[a] || a-b);
+    ranks[key] = [];
+    sorted.forEach((j,pos) => ranks[key][j] = pos+1);
+    if (key === model) {order = sorted; selected = values;}
+    $(key).classList.toggle("sorted", key === model);
+    $(key).setAttribute("aria-sort",key === model ? "ascending" : "none");
+  }
+  const state = candidates.map(id => {
+    const [c,r] = rev ? [id,q] : [q,id];
+    return db.positive[c]?.includes(r) ? "既知陽性" : db.label0[c]?.includes(r) ? "ラベル0" : "未測定";
+  });
+  const shown = order.slice(0,Number($("limit").value));
+  const hits = shown.filter(j => state[j] === "既知陽性").length;
+  const total = state.filter(x => x === "既知陽性").length;
+  $("heading").textContent = names[model] + " の上位 " + shown.length + " 件";
+  $("counts").textContent = "候補 " + candidates.length.toLocaleString("ja-JP") + " 件　｜　既知陽性 " + total + " 件のうち " + hits + " 件を回収";
+  csv = [["fold","query","candidate","label","model","score",...Object.values(names).map(m=>m+"_rank"),...(rev ? ["smiles"] : ["sequence","structure"])]];
+  for (const j of shown) {
+    const tr = $("rows").insertRow(), id = candidates[j];
+    const button = document.createElement("button");
+    button.textContent = label(!rev,id);
+    button.onclick = () => { $("side").value = rev ? "compound" : "rna"; reset(id); };
+    tr.insertCell().append(button);
+    const code = document.createElement("code");
+    code.textContent = text(!rev,id);
+    tr.insertCell().append(code);
+    const mark = document.createElement("span");
+    mark.className = state[j] === "既知陽性" ? "hit" : "unknown";
+    mark.textContent = state[j];
+    tr.insertCell().append(mark);
+    tr.insertCell().textContent = selected[j].toFixed(5);
+    for (const key of Object.keys(names)) {
+      const td = tr.insertCell();
+      td.textContent = ranks[key][j];
+      if (key === model) td.className = "sorted";
+    }
+    csv.push([$("fold").value,label(rev,q),label(!rev,id),state[j],names[model],selected[j],
+              ...Object.values(ranks).map(r=>r[j]),...text(!rev,id).split("\n")]);
+  }
+  $("rows").closest(".scroll").scrollTop = 0;
+}
+
+function filter(id) {
+  const rev = reverse(), query = $("query"), term = $("filter").value.trim();
+  const numeric = term.match(rev ? /^(?:R|rna_)?(\d+)$/i : /^(?:C|compound_)?(\d+)$/i);
+  const options = document.createDocumentFragment();
+  for (const n of rev ? rnaIDs : fold().test) {
+    const value = text(rev,n);
+    if (numeric ? Number(numeric[1]) !== n : !value.includes(rev ? term.toUpperCase() : term)) continue;
+    options.append(new Option(label(rev,n)+"　"+value.slice(0,24)+(value.length>24 ? "…" : ""),n));
+  }
+  query.replaceChildren(options);
+  if (id !== undefined) query.value = id;
+  show();
+}
+function reset(id) {
+  $("filter").value = "";
+  $("filter").placeholder = reverse() ? "ID または配列の一部" : "ID または SMILES の一部";
+  for (const item of $("limit").options) {
+    if (item.value === "100") item.textContent = reverse() ? "全件" : "100";
+    item.disabled = reverse() && item.value === "500";
+  }
+  $("limit").value = reverse() ? 5 : 100;
+  filter(id);
+}
+$("fold").onchange = $("side").onchange = () => reset();
+$("query").onchange = $("limit").onchange = show;
+$("filter").oninput = () => filter();
+$("export").onclick = () => {
+  const lines = csv.map(row => row.map(v => '"' + String(v).replaceAll('"','""') + '"').join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff",lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download = model+"_fold"+$("fold").value+"_"+$("identifier").textContent+".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+reset();
+</script>
+</html>

@@ -1,37 +1,18 @@
-# 実験結果
+# 主な実験と結果
 
-[RiboAnchorとRiboGraphの比較](dual_encoder_20261218/README.md) では、同じ公開5分割で両手法の検索精度と速度を確認できます。保存済みのCSVやJSONを参照する際は [手法名と実験IDの対応表](../docs/evaluation.md#手法名と実験id) をご覧ください。
+[検索4手法の比較](../README.md#公開5分割の検索結果) はテスト化合物207件、逆方向は陽性のある RNA 延べ3,459件、計3,843既知陽性ペアを対象にしています。検索版の RiboGraph は3 seed の内積を平均した `c200` です。修論の早期停止版とは重み選択と集計方法が異なります。
 
-## RiboGraphと比較手法の修論用集計
+| 実験 | 結果 | 原表 |
+| --- | --- | --- |
+| SMRTnet と比較5手法 | 早期停止版 RiboGraph の Recall@100 は48.99%、逆方向 Recall@5 は44.93% | [順方向](compound_to_rna/summary.csv) · [逆方向](rna_to_compound/summary.csv) |
+| RNA 局所構造 | 構造分岐の追加で Recall@100 が43.38%から51.47%に上昇。各 seed の指標を平均 | [比較](ablation/summary.csv) |
+| RiboAnchor | 化合物→RNA で RiboGraph の54.38%から64.59%に上昇 | [分割別・速度](dual_encoder_20261218/README.md) |
+| RiboPrint | 4特徴に k-mer と指紋を追加すると RNA→化合物で48.81%から70.53%に上昇 | [入力比較](riboprint/README.md) · [3手法の各分割](riboprint/folds.csv) |
+| 双方向学習 | RNA→化合物で49.24%から61.61%に上昇。RNA 配列を分離すると35.27%で、頻度順の36.98%を下回る | [条件と集計](bidirectional_20261215/README.md) |
+| 近傍特徴と勾配ブースティング | 公開分割の Multiview は順方向67.77%、逆方向65.24% | [別分割との比較](multiview_20261216/README.md) |
+| 外部データ | 親 RNA・化合物ペアの AUROC は SMRTnet 0.741、RiboGraph 0.644 | [集計](external_benchmark/summary.csv) |
+| RiboPrint の事前選別 | 100万候補・49クエリで全件検索と上位100件の集合が一致。CPU 単発中央値は73.75 ms から6.19 ms に短縮。符号化・索引構築を除く | [計測](riboprint_prefilter/paired.csv) · [詳細](riboprint_prefilter/README.md) |
 
-原ファイルの位置と収録ファイルのSHA-256は [manifest.json](manifest.json) に記録しています。
+公開分割では訓練に現れた RNA も候補になります。未知 RNA への一般化や、未測定ペアの結合を示す結果ではありません。[指標と評価条件](../docs/evaluation.md) · [実験コード](../experiments/README.md)
 
-| 課題 | 主な集計 |
-| --- | --- |
-| 化合物→RNA | [6手法の5-fold集計](compound_to_rna/summary.csv) |
-| RNA→化合物 | [6手法の5-fold集計](rna_to_compound/summary.csv) |
-| 局所構造 | [アブレーション](ablation/summary.csv) |
-| 外部データ | [親RNA–化合物ペア評価](external_benchmark/summary.csv) |
-| 索引評価 | [6,129候補の基準](ann_accuracy/reference_6129.csv)、[大規模索引の実測](ann_accuracy/measurements.csv) |
-| 計算性能 | [全件採点](scalability/cached_scoring.csv)、[スレッド数比較](scalability/thread_comparison.csv)、[カタログ準備](scalability/catalogue_preparation.csv) |
-| 実RNAカタログ | [規模別の索引・検索](real_rna_search/summary.csv)、[埋め込み生成](real_rna_search/encoding.csv) |
-
-## 追加実験
-
-[RiboPrintの軽量な事前フィルタ（2026-12-25）](riboprint_prefilter/README.md) で、元の上位を維持する検索、SMILESからの軽量化、既知陽性の保持を比較しました。[検索回数別の時間と陽性の入れ替わり](riboprint_prefilter/index.html)も確認できます。
-
-[RiboAnchorの対照学習とFAISS検索（2026-12-18）](dual_encoder_20261218/README.md) に、RiboGraphとの比較、訓練RNAとの重複別の回収数、検索時間を収録しています。
-
-[化合物・RNAの近傍特徴を使った検索（2026-12-16）](multiview_20261216/README.md) では、公開分割とCold RNAに加え、連続20塩基を共有するRNAをまとめた分割で評価しました。
-
-[双方向対照学習とCold RNA評価（2026-12-15）](bidirectional_20261215/README.md) では、RNA→化合物の検証Recall@5で重みを選択し、片方向学習・双方向学習・頻度順を比較しました。修論の集計とは分けて記録しています。
-
-## 集計条件
-
-- 双方向検索のCSVには指標ごとの平均・標準偏差・fold別値を収録しています。化合物→RNAはtest計207化合物を6,129 RNA候補から検索し、RNA→化合物はfoldごとのtest化合物を候補としました。[評価条件](../docs/evaluation.md)
-- 全件採点の主計測はCV1の49クエリと6,129候補を使用しています。索引検索の時間と、埋め込み生成を含むオンライン応答の時間はCSVの別列で確認できます。実RNAカタログの計測は10万・30万・100万窓です。
-- CPU機種とスレッド数は採点比較CSVに収録しています。処理ホスト名とジョブIDは必要に応じて集計元から省き、対象列を [manifest.json](manifest.json) に記録しています。
-
-## 図の再生成
-
-共有用の解析入力アーカイブとCPU環境から再生成できます。`--verify-against results` を指定すると、再生成したCSVの列と値を収録済みのCSVと照合します。アーカイブの取得・作成・照合手順は [別サーバーでの再現と共有](../docs/reproduction.md) を参照してください。保存済みの原本はローカルの `result/thesis_20261120/` にあります。
+[実 RNA 検索](real_rna_search/summary.csv) · [近似索引](ann_accuracy/measurements.csv) · [計算時間](scalability/cached_scoring.csv) · [修論の原表一覧](manifest.json) · [図表の再生成](../docs/reproduction.md)
