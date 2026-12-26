@@ -2,8 +2,11 @@
 
 | 課題 | 実行コード | 集計 |
 | --- | --- | --- |
-| 化合物→RNA | [compound_to_rna/](compound_to_rna/) | [結果](../results/compound_to_rna/) |
-| RNA→化合物 | [rna_to_compound/](rna_to_compound/) | [結果](../results/rna_to_compound/) |
+| RiboGraphと比較手法の化合物→RNA検索 | [compound_to_rna/](compound_to_rna/) | [結果](../results/compound_to_rna/) |
+| RiboGraphと比較手法のRNA→化合物検索 | [rna_to_compound/](rna_to_compound/) | [結果](../results/rna_to_compound/) |
+| 双方向対照学習・Cold RNA | [実行手順](rna_to_compound/bidirectional.md) | [追加実験の結果](../results/bidirectional_20261215/README.md) |
+| 化合物・RNAの近傍特徴と勾配ブースティング | [実行・検索](multiview.md) | [3分割条件の比較](../results/multiview_20261216/README.md) |
+| RiboAnchorとRiboGraphの内積検索 | [学習・検索・検証](dual_retrieval.md) | [公開5分割と検索速度](../results/dual_encoder_20261218/README.md) |
 | 局所構造アブレーション | [ablation/](ablation/) | [結果](../results/ablation/) |
 | 外部データ評価 | [external_benchmark/](external_benchmark/) | [結果](../results/external_benchmark/) |
 | 厳密検索と近似検索の比較 | [ann_accuracy/](ann_accuracy/) | [結果](../results/ann_accuracy/) |

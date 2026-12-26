@@ -1,6 +1,6 @@
 # 研究資料
 
-- [Model Cと評価条件](evaluation.md)
+- [RiboGraphとRiboAnchorの名称・評価条件](evaluation.md)
 - [別サーバーでの再現と共有](reproduction.md)
 - [埋め込み仕様](embedding_specification.md)
 - [モデル配布仕様](model_distribution/spec.md)

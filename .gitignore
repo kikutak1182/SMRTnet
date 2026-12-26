@@ -13,6 +13,7 @@ LM_RNA/
 results/SMRTnet_model/*.pth
 
 # Local experiment outputs
+/Box/
 results/test/
 results/*_tmp.txt
 /runs/*
@@ -53,6 +54,7 @@ dist/
 
 # Isolated local-structure experiment environment
 /.venv-local/
+/.venv-multiview/
 /.venv-cpu/
 /.venv-figures/
 /.pytest_cache/

@@ -1,0 +1,88 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "reverse_percent": [
+    0,
+    50,
+    25,
+    75,
+    100
+  ],
+  "primary_comparison": [
+    0,
+    50
+  ],
+  "public": "Released compound-disjoint 5 folds, paired SMRTnet features, shared RNA catalogue",
+  "cold_rna": "Exact 31nt sequence groups, 70/10/20, 341 compounds, no supervised backbone",
+  "cold_features": "Position-wise base and structure one-hot + R-GCN, chiral Morgan radius 2 (1024 bits)",
+  "split_seed": 20261215,
+  "max_epochs": 200,
+  "patience": 20,
+  "selection": "RNA macro Recall@5 on validation, earliest maximum, no test selection",
+  "training": "Full train matrix, complementary mask, known multi-positive InfoNCE, one AdamW step per epoch",
+  "optimizer": {
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "clip": 1.0
+  },
+  "score": "L2 normalized dot product, float32, ascending candidate ID tie break",
+  "training_files": {
+    "retrieval/bidirectional_cv.py": "104640db64c0ab4fcabc6dfb82459515013a1a9e47d5b4e567743ed1c56c5fa0",
+    "scripts/hpc/run_bidirectional_cv.sh": "54f9a7c150ce4be557564e8a8b278f377f4051b83d5d398b05e59ee9a0e971ad",
+    "retrieval/rna_fusion_model.py": "8f147a8e93769db6f521421a8cdd0996ba3adc2b84de6d949fcb0f330da40e2d",
+    "retrieval/losses.py": "9c5054fd27acd9c226c780c5fe0f3bab6679a10cad2ff04d980af82edf70930d",
+    "retrieval/local_graph.py": "a4944129f2aa20b32836ad07ccb85bb26f21ad17324e49ce25c6d971ff0cfb04",
+    "retrieval/local_encoder.py": "743d4c6cb52d474bc107fae741afbcc46b1ca01fa15b85cd58925a548720adfc",
+    "retrieval/retrieval_validation_audit.py": "6094ab6ed11fde9557d5118b6849e95fdedf7c8add90a37d1351c4e2b582c057",
+    "data/SMRTnet_data.txt": "6b69a29a32cc399295e0d506e0bcd5968732af44e63a665f2717430ebc199f10",
+    "dataset_cv_best/smi_test1.txt": "19b63a2901c4da92c81e33a6666719eade03c036134d222e38e3b2e0c688116f",
+    "dataset_cv_best/smi_test2.txt": "3c7f6aa61950fb5b355e342afb731c9726f35b6fe3c61153c66c0a8628dce189",
+    "dataset_cv_best/smi_test3.txt": "b1f9225d0dabb3fd9848c4ae7bef008a1f9ef01d77d66f4ef05e1310a9045787",
+    "dataset_cv_best/smi_test4.txt": "77d4a009d51282a02f475c8902652b8ff71dbfd12b03f673e4aa83a6a011dfe4",
+    "dataset_cv_best/smi_test5.txt": "1b33ceab7ddee3505eed0be57da75b1f3e8a0a4eb93ebb958173e396e1a75523",
+    "dataset_cv_best/smi_train1.txt": "7981420e89b8a06e21fed346046168bf4c08cfbae2151dd01341d0189c86ab53",
+    "dataset_cv_best/smi_train2.txt": "d61717727a095f066c237bb8bac08af98d569338e33c0e9085b9625c940dde64",
+    "dataset_cv_best/smi_train3.txt": "8f252d08fb758d97d5c96efcc594fac2c39dac12318ed17098f712743a3180dd",
+    "dataset_cv_best/smi_train4.txt": "d30a2470d8acbb41323e6fe15e64e7a2693ad9cb7b92c2ddc540ccc0e5250b5d",
+    "dataset_cv_best/smi_train5.txt": "8f78b7f5b93a008ba7a3c7b67cf3c70a9078ca62a40f201a855a6edf4b223b96",
+    "dataset_cv_best/smi_valid1.txt": "9fac03245f90a38a5c69aa75b51ae9f72fdecd75ab6ae07c21c221e9b5f06575",
+    "dataset_cv_best/smi_valid2.txt": "5380448f5146c98c0744bfe31e6ba3a72f08d34e0c034383dc3565423ab7d931",
+    "dataset_cv_best/smi_valid3.txt": "502dc6ca3ca3ae8bf1d3ab8c82dca4d715177d975f54340d276e9d4ca4c5b3dd",
+    "dataset_cv_best/smi_valid4.txt": "f6a14422b2abb5ff2a3373cc0c2111b05eaf721e1711de982b70719deab69bc2",
+    "dataset_cv_best/smi_valid5.txt": "9acae33317eccd2ceab26bcb129e6c30ac94475cefa1658dffe8f3f2c2bdd42a"
+  },
+  "assets": {
+    "graphs.pt": "216061e68a83afade7b0589324763c45b710e5c7c590b0e30fee51338a97d1fc",
+    "splits.json": "cc2d8ea9c8037f3335859575b6f8b5a46cf895113345b975a2cb33984433ece2",
+    "cold_rna.npz": "a17689d9728ecc086d28e1cef8e946973846c400907069cb710671afc5cdd4a5",
+    "public1.npz": "42ffff4a477adaf7922c080bdec3e9218046ef9aabcce065b3bb17afb2dd6085",
+    "public2.npz": "d2c457ab5642c0a82634ae05baf4ba4512ca768cae598a54217908a952f465e3",
+    "public3.npz": "2f1cfe5580d5cbd879d2bad7f93c290cef9d8bc6ccaf62d0892f051bb1dda422",
+    "public4.npz": "4171b1d3e2c702e28ad6955026d9e758cb359d5b0ac37bbf85a977d149f10c12",
+    "public5.npz": "c35614c4e146d3c40369a3e0d90140b10195953ab399269155bc1b49428b2a27"
+  },
+  "graph_sha256": "39ceccbb5125b628af9a1228e9df84695f3c224e2e57a6c771ee33829de6b21d",
+  "feature_sha256": {
+    "results/SMRTnet_model/SMRTnet_cv1.pth": "60dae6a5d78a3eadaa0bebb4a96ddce52a9d6de6e0be35cf1c540d391919f75e",
+    "results/SMRTnet_model/SMRTnet_cv2.pth": "578c0ebc46185255a293a2e2d6d2b12584de0f6933374ea8207f01bf2fe2479e",
+    "results/SMRTnet_model/SMRTnet_cv3.pth": "6d8bbf697d2bccf925813500fc94c50dde9be7d9486ae6d2d917f0d3950d670f",
+    "results/SMRTnet_model/SMRTnet_cv4.pth": "bff9f753adc3603b3386e10ed828b380fecd647f91e80b679112d96670388b96",
+    "results/SMRTnet_model/SMRTnet_cv5.pth": "22cfe24b0ead649e7ba3bba102ec05aa9462bbe63cb3fac250950858f88858ff",
+    "retrieval/runs/local_cv/test/fold1_test_features.npz": "8b9896efe86fb2069cdb75c6e2c400461bd404265a99dcc35faa0414085ae12d",
+    "retrieval/runs/local_cv/test/fold2_test_features.npz": "b84951c0cb46b291d7dfc0216f0dcbe6d168462b9dc59c691756a80e487ec680",
+    "retrieval/runs/local_cv/test/fold3_test_features.npz": "5bbcb70bf22b69da2964502d638040429ad9dce191c1766ec3d8a95be2df5da5",
+    "retrieval/runs/local_cv/test/fold4_test_features.npz": "456491daad7ca8046e67b16e33743fb602ed5d4488b9f62b6ae85fe33a34cfc5",
+    "retrieval/runs/local_cv/test/fold5_test_features.npz": "8084822ae92826b4a5c4f4dbfd901f644d4797819d12c8f19f313e0c563ff167",
+    "retrieval/runs/local_features/fold1/features.npz": "26a3d39032202995f2e6c611fca2706b1cabb72d97403f8e09d98ba75f38ca7f",
+    "retrieval/runs/local_features/fold2/features.npz": "afa25d4ab984f8aebdf41a98b3cb7ede8ecf7ad6c3cc3c1ffb07bf4eca1d29a1",
+    "retrieval/runs/local_features/fold3/features.npz": "e0464d20ef21f8cd0b98b5b3c1aaae73533d229c991fd569f6d0c36996e03a0a",
+    "retrieval/runs/local_features/fold4/features.npz": "8da2728f6d82af2e2ed119977e9c8bdb79be61e5be22e1c0c06b27caff3ead6b",
+    "retrieval/runs/local_features/fold5/features.npz": "71cc5fa419b43c30dffa0631f413ba8e03585b268da62b3b83b8570a675dc4d7"
+  },
+  "rdkit": "2022.03.5",
+  "torch": "2.4.0+cu118",
+  "numpy": "1.26.4"
+}

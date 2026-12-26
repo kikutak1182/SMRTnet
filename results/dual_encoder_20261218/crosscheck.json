@@ -1,0 +1,43 @@
+{
+  "molecules": 341,
+  "targets": 6129,
+  "queries": 207,
+  "scoring_protocol": "bbc7cdbd4aaffa102bc55f574a888fb8c531bf922283937cc74065058ef96a6b",
+  "verifier": "2ad5077d4b217b89bc9e16bcf184cb08066be0ecd9ff8600d46333376e7e2852",
+  "secondary_code": "18707c2499642df4b3e6a6c4be089811fceb81f40a633bef2767045ba22f5a69",
+  "folds": [
+    {
+      "fold": 1,
+      "n": 49,
+      "c200": 0.5639175238078646,
+      "compact320": 0.7050841367025124
+    },
+    {
+      "fold": 2,
+      "n": 40,
+      "c200": 0.4512265069203152,
+      "compact320": 0.5319272419246355
+    },
+    {
+      "fold": 3,
+      "n": 42,
+      "c200": 0.6484967378764371,
+      "compact320": 0.7207303831455488
+    },
+    {
+      "fold": 4,
+      "n": 44,
+      "c200": 0.4533487190497112,
+      "compact320": 0.6081072860175027
+    },
+    {
+      "fold": 5,
+      "n": 32,
+      "c200": 0.6021332315304497,
+      "compact320": 0.6636159269520526
+    }
+  ],
+  "min_secondary_overlap": 1.0,
+  "max_secondary_recall_difference": 0.0,
+  "raw_sha256": "ffc27ac1e4f804ed3f63bc150d94990f29eaf957d7e7b57d7ea0550700e29934"
+}

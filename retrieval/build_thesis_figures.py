@@ -30,11 +30,16 @@ SCALE = RUNS / 'real_rna_scale_20261117'
 LEGACY = Path('reference')
 TIMING = Path('timing')
 
-METHODS = dict(model_c='Model C', smrtnet='SMRTnet', smartbind='SMARTBind', rnasmol='RNAsmol',
+METHODS = dict(model_c='RiboGraph', smrtnet='SMRTnet', smartbind='SMARTBind', rnasmol='RNAsmol',
                deeprna='DeepRNA-DTI', rnamigos='RNAmigos2-Compat')
+# Older comparison reports and v1 figure-input archives use these display names.
+REPORT_LABELS = {
+    'Proposed Bi-encoder (Model C)': METHODS['model_c'],
+    'Model C': METHODS['model_c'],
+}
 PLOT_LABELS = {
-    'Model C': '提案手法',
     'RNAmigos2-Compat': 'RNAmigos2',
+    'DeepRNA-DTI (No Binding Site)': 'DeepRNA-DTI',
     'Window catalogue': 'RNA候補データ（TSV）',
     'Selected FASTA': 'ウィンドウ配列（FASTA）',
     'RNAfold output': '二次構造予測（RNAfold）',
@@ -66,7 +71,7 @@ def save(figure, output, name, *, folder='figures'):
 def bars(ax, labels, values, title, *, unit='', points=None, reference=None,
          log=False, colors=None, limit=None, value_labels=None):
     pos = np.arange(len(labels))
-    colors = colors or [BLUE if label == 'Model C' else GRAY for label in labels]
+    colors = colors or [BLUE if label == METHODS['model_c'] else GRAY for label in labels]
     ax.barh(pos, values, color=colors, height=.60, zorder=2)
     ax.set_yticks(pos, [PLOT_LABELS.get(label, label) for label in labels])
     ax.invert_yaxis()
@@ -146,13 +151,14 @@ def cv_figures(output, inputs):
     summary_names = {
         'smrtnet': 'SMRTnet',
         'smartbind': 'SMARTBind',
-        'model_c': 'Proposed Bi-encoder (Model C)',
+        'model_c': METHODS['model_c'],
         'rnasmol': 'RNAsmol',
         'deeprna': 'DeepRNA-DTI (No Binding Site)',
     }
     summary = inputs.json(
         REPORTS / 'comparator_validation_20261109/comparison.json',
-        lambda rows: [fields(row, 'method', *keys) for row in rows if row['method'] in summary_names.values()],
+        lambda rows: [fields(row, 'method', *keys) for row in rows
+                      if REPORT_LABELS.get(row['method'], row['method']) in summary_names.values()],
     )
     native = inputs.verified(
         NATIVE / 'compat_cv_verification.json',
@@ -180,7 +186,7 @@ def cv_figures(output, inputs):
         NATIVE / 'compat_cv_summary.json',
         lambda row: dict(method=row['method'], forward=fields(row['forward'], *keys)),
     )
-    summary_by_method = {row['method']: row for row in summary}
+    summary_by_method = {REPORT_LABELS.get(row['method'], row['method']): row for row in summary}
     for method, name in summary_names.items():
         record = summary_by_method[name]
         np.testing.assert_allclose([np.mean([r[key] for r in runs[method]]) for key in keys],
@@ -227,8 +233,8 @@ def ablation(output, inputs):
     inputs.verified(root / 'summary_verification.json')
     source = inputs.table(root / 'test_fold_means.tsv', 'condition', 'fold',
                           'recall@100', 'recall@500', delimiter='\t')
-    # Condition B in the thesis figure corresponds to Model C in the run records.
-    conditions = [('A', 'A', 'A：局所構造分岐なし'), ('B', 'C', 'B：局所構造分岐あり')]
+    # RiboGraph is condition B in the thesis and C in the run records.
+    conditions = [('A', 'A', 'A：局所構造分岐なし'), ('B', 'C', f"B：{METHODS['model_c']}（局所構造分岐あり）")]
     fold_rows = {}
     for condition, source_condition, _ in conditions:
         group = sorted((row for row in source if row['condition'] == source_condition),
@@ -432,6 +438,30 @@ def retrieval_efficiency(output, scans, indexes, index_labels):
     save(figure, output, '05_retrieval_efficiency')
 
 
+def single_thread_speed(output, inputs):
+    path = REPORTS / 'search_speed_20261126_1thread/summary.csv'
+    if not inputs.available(path):  # The v1 archive omits these timings.
+        return
+    rows = inputs.table(path, 'method', 'queries', 'candidates', 'k', 'one_thread_p50_ms')
+    if {(r['queries'], r['candidates'], r['k']) for r in rows} != {('49', '6129', '500')}:
+        raise ValueError('Unexpected single-thread search conditions')
+    labels = [REPORT_LABELS.get(r['method'], r['method']) for r in rows]
+    values = [float(r['one_thread_p50_ms']) for r in rows]
+    with plt.rc_context({'font.size': 18}):
+        fig, ax = plt.subplots(figsize=(11.58, 8.151), layout='constrained')
+        bars(ax, labels, values, '', log=True,
+             value_labels=[f'{v:,.0f}' if v >= 100 else f'{v:.3g}' for v in values])
+        fig.suptitle('CPU 1スレッドでの全候補採点・順位付け\n'
+                     '事前計算済み特徴を使用、49化合物 × RNA候補6,129件、上位500件を取得',
+                     fontsize=21)
+        ax.set_xlabel('クエリあたりの時間の中央値（ms、対数目盛）')
+        ax.set_xticks([1, 10, 100, 1000, 10000], ['1', '10', '100', '1,000', '10,000'])
+        ax.tick_params(axis='x', labelsize=15)
+        for label in ax.texts:
+            label.set_fontsize(16)
+        save(fig, output, '11_retrieval_speed_1thread')
+
+
 def ann_index(path):
     relative = Path(*Path(path).parts[-3:])
     if len(relative.parts) != 3 or relative.parts[0] != 'ann' or relative.name != 'index.faiss':
@@ -605,6 +635,7 @@ def main():
     if scans:
         retrieval_efficiency(output, scans, indexes, index_labels)
     scale_done = full_scale(output, inputs)
+    single_thread_speed(output, inputs)
     status = dict(cv_six_methods='complete', ablation='complete', external_5_methods=external_done,
                   matched_cpu_scoring=bool(scans), large_db_preprocessing='complete',
                   large_db_search_and_index=scale_done,

@@ -1,20 +1,22 @@
 # 提案手法
 
-[Predictor](predictor/) はSMRTnet由来の特徴からRNAと化合物のベクトルを得ます。Model CのRNA側は、局所構造グラフの表現を加えたうえでL2正規化します。[Retrieval](retrieval/) はベクトルと対応する候補IDを入力に順位を返します。
+**RiboGraph** は [Predictor](predictor/) でSMRTnet由来の特徴とRNAの局所構造グラフを組み合わせ、L2正規化したベクトルを出力します。**RiboAnchor** は [訓練例との類似度](../retrieval/dual_landmarks.py) を使い、RNAと化合物を独立に320次元に射影します。どちらも内積で候補の順位を決めます。
 
 | 手順 | 入口 |
 | --- | --- |
-| Model Cの学習 | `python -m retrieval.local_experiment --help` |
-| Model Cの生入力の符号化 | [local_inference.py](predictor/local_inference.py) の `LocalRetrievalModel` |
+| RiboGraphの学習 | `python -m retrieval.local_experiment --help` |
+| RiboGraphの生入力の符号化 | [local_inference.py](predictor/local_inference.py) の `LocalRetrievalModel` |
+| RiboAnchorの学習・圧縮 | [実験手順](../experiments/dual_retrieval.md) ・ [学習](../retrieval/dual_refine.py) ・ [射影と出力](../retrieval/dual_pack.py) |
+| RiboAnchorの生入力の符号化・検索 | [dual_portable.py](../retrieval/dual_portable.py) の `Encoder` ・ [内積索引](../retrieval/dual_index.py) |
 | 初期Bi-encoderの学習・埋め込み出力 | `python -m retrieval.train --help`、`python -m retrieval.export_embeddings --help` |
 | 厳密索引・IVF索引 | [索引構築と検索](retrieval/README.md) |
 | 研究条件での評価 | [実験一覧](../experiments/README.md) |
 
-Model Cの実験での重み選択、比較手法と共通の評価手順は [評価条件](../docs/evaluation.md) に記載しています。
+[手法名・実験IDと評価条件](../docs/evaluation.md) ・ [公開5分割での比較結果](../results/dual_encoder_20261218/README.md)
 
 ## 既存特徴で入力を確認
 
-対応する公開backboneとfold別特徴を配置したら、Model Cの学習を始める前にキャッシュのSHA-256とIDを確認できます。
+対応する公開backboneとfold別特徴を配置したら、RiboGraphの学習を始める前にキャッシュのSHA-256とIDを確認できます。
 
 ```sh
 bash retrieval/run_local_experiment.sh --fold 1 --conditions C --seeds 42 \

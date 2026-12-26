@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiboPrint | 事前フィルタの比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b3044;background:#f3f5f8;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:28px 16px 64px}section{background:white;border:1px solid #d7dfe6;border-radius:12px;padding:clamp(16px,3vw,30px);margin:20px 0}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:21px}small,.note{font-size:13px;color:#52657a}.tag{color:#006c69;font-weight:700;letter-spacing:.07em;font-size:13px}
+label{display:grid;gap:4px;font-size:13px;color:#465d71}select,input{max-width:100%;min-height:38px;font:inherit;font-size:15px;padding:6px;background:white;border:1px solid #aebecd;border-radius:6px;color:#152d42}
+.controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:16px 0}strong{color:#006c69}
+#summary,#count{border-left:3px solid #0b8177;background:#edf8f6;padding:10px 14px;margin:18px 0 10px}
+.bar{height:21px;background:#edf0f4;margin:5px 0 18px;display:flex;border-radius:4px;overflow:hidden}
+.build{background:#b1c0ce}.scan{background:#385985}#filter .scan{background:#00786f}
+.key{display:flex;justify-content:space-between;font-weight:600;gap:8px;flex-wrap:wrap}.scroll{max-height:420px;overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid #e3e8ed}th{position:sticky;top:0;background:#f0f4f8;color:#334e67}td:first-child,th:first-child{text-align:left}
+.lost{color:#983915}.gained{color:#00756c}a{color:#175986}
+</style>
+<main>
+<p class="tag">RiboPrint　/　公開5分割・RNAcentral</p>
+<h1>事前フィルタで何が変わるか</h1>
+<p><a href="README.md">実験報告</a>　<a href="theory.md">上位保証の導出</a>　<a href="paired.csv">速度の原表</a>　<a href="turnover.csv">陽性の入れ替わり</a></p>
+<section>
+<h2>検索回数と索引の準備時間</h2>
+<p>化合物とRNAのベクトルを用意した後、同じ索引を繰り返し使う場合の推計。両方式の上位100件の集合は全クエリで一致しました。</p>
+<div class="controls">
+<label>RNA候補数<select id="sample"><option value="c2r">6,129件 / 公開5分割</option><option value="100000">10万件 / RNAcentral</option><option value="1000000" selected>100万件 / RNAcentral</option></select></label>
+<label>索引あたりの検索回数<input id="calls" type="number" min="1" max="10000000" value="200" step="1"></label>
+<label>索引の状態<select id="init"><option value="build">これから構築</option><option value="ready">構築済み</option></select></label>
+</div>
+<p id="summary" aria-live="polite"></p>
+<div class="key">FAISS 全件検索 <span id="flatTime"></span></div>
+<div class="bar" id="flat"><div class="build"></div><div class="scan"></div></div>
+<div class="key">48次元 INT8 ＋ 誤差上界 <span id="filterTime"></span></div>
+<div class="bar" id="filter"><div class="build"></div><div class="scan"></div></div>
+<p class="note" id="details"></p>
+<small>薄い灰色が索引の構築、濃い色が検索。総時間は各クエリの反復中央値を平均し、指定回数を掛けて推計しています。Xeon Gold 6430、1スレッドの単発検索。SMILESの変換、ディスクの読み込み、並列処理は含みません。RNAcentralのデータには結合ラベルがありません。</small>
+</section>
+<section>
+<h2>軽量版で上位100件の陽性が入れ替わった例</h2>
+<p>公開5分割の化合物207件を対象に、通常版との差をペアごとに集計。上の誤差上界による検索では、この入れ替わりは起きません。</p>
+<div class="controls">
+<label>化合物側の計算<select id="policy"><option value="ridge/direct">Morganから固定特徴を推定</option><option value="ridge/exit50">訓練化合物との類似度で切り替え</option><option value="ridge/top200">軽量版の上位200件を再採点</option><option value="raw/direct">指紋とk-merのみで別学習</option><option value="blend/direct">軽量版と別学習の平均</option></select></label>
+<label>変化<select id="change"><option value="">両方</option><option value="lost">上位から外れた</option><option value="gained">上位に入った</option></select></label>
+<label>訓練との重複<select id="tier"><option value="">全層</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<label>化合物 ID<input id="compound" type="number" min="0" max="340" placeholder="全件" style="width:100px"></label>
+</div>
+<p id="count" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>変化</th><th>fold</th><th>化合物 ID</th><th>RNA ID</th><th>層</th><th>通常版順位</th><th>近似順位</th></tr></thead><tbody id="cases"></tbody></table></div>
+<p class="note">近似順位は再採点前。A は最近傍の訓練化合物で同じRNAが陽性、B は他の訓練化合物で陽性、C は訓練陽性のRNAと連続30塩基以上を共有、D はいずれにも該当しない組です。IDは positive_pairs.csv と同じ0始まりです。</p>
+</section>
+</main>
+<script>
+const data=__MEASUREMENTS__;
+const byId=id=>document.getElementById(id);
+function showTime(){
+ const d=data.metrics[byId('sample').value], n=Math.max(1,Math.min(10000000,Math.round(Number(byId('calls').value)||1)));
+ const ready=byId('init').value==='ready', start=ready?0:d.flat_build_ms, extra=ready?0:d.build_ms;
+ const t1=start+n*d.flat_ms, t2=extra+n*d.filter_ms, max=Math.max(t1,t2);
+ for(const [id,first,total] of [['flat',start,t1],['filter',extra,t2]]){
+   const bar=byId(id);
+   bar.children[0].style.width=100*first/max+'%';
+   bar.children[1].style.width=100*(total-first)/max+'%';
+   byId(id+'Time').textContent=total<1000?total.toFixed(2)+' ms':(total/1000).toLocaleString('ja-JP',{maximumFractionDigits:2})+' 秒';
+ }
+ byId('summary').textContent=n.toLocaleString('ja-JP')+' 回なら '+(t2<t1?'48次元の選別':'FAISS 全件検索')+' が速い見込みです。構築費を回収する目安は '+d.cross+' 回です。';
+ byId('details').textContent='1回の検索時間の平均は全件 '+d.flat_ms.toFixed(3)+' ms、選別あり '+d.filter_ms.toFixed(3)+' ms。索引の追加準備は '+(d.build_ms-d.flat_build_ms).toFixed(1)+' ms。';
+}
+function showCases(){
+ const policy=byId('policy').value, tier=byId('tier').value, cid=byId('compound').value, change=byId('change').value;
+ const selected=data.changes.filter(r=>r[0]===policy&&(!tier||r[5]===tier)&&(cid===''||r[3]===Number(cid))&&(!change||r[1]===change));
+ const lost=selected.filter(r=>r[1]==='lost').length;
+ byId('count').textContent='表示中 '+selected.length+' ペア　／　上位から外れた '+lost+' 件、上位に入った '+(selected.length-lost)+' 件';
+ byId('cases').innerHTML=selected.map(r=>'<tr><td class="'+r[1]+'">'+(r[1]==='lost'?'外れた':'入った')+'</td>'+r.slice(2).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+for(const k of ['sample','calls','init'])byId(k).addEventListener('input',showTime);
+for(const k of ['policy','tier','compound','change'])byId(k).addEventListener('input',showCases);
+showTime();showCases();
+</script></html>

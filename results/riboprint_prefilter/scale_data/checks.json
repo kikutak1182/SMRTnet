@@ -1,0 +1,157 @@
+{
+  "output": "runs/riboprint_prefilter/rna_1m.npy",
+  "sha256": "493828aceeace55a8470a6819959a088ded697015aa2d6ec1155e99c87e90a02",
+  "shape": [
+    1000000,
+    256
+  ],
+  "dtype": "float32",
+  "fold": 1,
+  "recipe": "masked",
+  "seeds": [
+    42,
+    43
+  ],
+  "public_rna_count": 6129,
+  "public_max_abs_error": 1.2665987014770508e-07,
+  "max_norm_error": 1.1920928955078125e-07,
+  "raw_cv1_cpu_replay": [
+    {
+      "row": 0,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 50000,
+      "max_abs_error": 1.430511474609375e-06
+    },
+    {
+      "row": 100000,
+      "max_abs_error": 1.430511474609375e-06
+    },
+    {
+      "row": 150000,
+      "max_abs_error": 9.834766387939453e-07
+    },
+    {
+      "row": 200000,
+      "max_abs_error": 1.519918441772461e-06
+    },
+    {
+      "row": 250000,
+      "max_abs_error": 1.0728253982961178e-06
+    },
+    {
+      "row": 300000,
+      "max_abs_error": 6.705522537231445e-07
+    },
+    {
+      "row": 350000,
+      "max_abs_error": 1.9073486328125e-06
+    },
+    {
+      "row": 400000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 450000,
+      "max_abs_error": 1.430511474609375e-06
+    },
+    {
+      "row": 500000,
+      "max_abs_error": 1.080334186553955e-06
+    },
+    {
+      "row": 550000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 600000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 650000,
+      "max_abs_error": 1.1920928955078125e-06
+    },
+    {
+      "row": 700000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 750000,
+      "max_abs_error": 1.6689300537109375e-06
+    },
+    {
+      "row": 800000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 850000,
+      "max_abs_error": 9.5367431640625e-07
+    },
+    {
+      "row": 900000,
+      "max_abs_error": 1.9073486328125e-06
+    },
+    {
+      "row": 950000,
+      "max_abs_error": 9.5367431640625e-07
+    }
+  ],
+  "source_protocol_sha256": "ce5cee0c29c932ce67153f6a856f223da3859fda4b0aad1e5af181ae4ee0ed80",
+  "input_sha256": {
+    "retrieval/runs/real_rna_scale_20261117/data/windows.tsv": "8757d5e4664d497da6b3a58c8a6970d45911c5113948ad6fe1e1aa11a4536377",
+    "retrieval/rna_scale_model.py": "90b8f6b70f74fc948828c9e4ebcccadb1277f323a6d6f85f1479a3a89a16faed",
+    "retrieval/rna_scale_data.py": "db1af8d1cb98860217d3910b9976f61d9d863c0f4350bc0f8bf7e82cf4b48a3d",
+    "data/SMRTnet_data.txt": "6b69a29a32cc399295e0d506e0bcd5968732af44e63a665f2717430ebc199f10",
+    "dataset_cv_best/smi_test1.txt": "19b63a2901c4da92c81e33a6666719eade03c036134d222e38e3b2e0c688116f",
+    "dataset_cv_best/smi_test2.txt": "3c7f6aa61950fb5b355e342afb731c9726f35b6fe3c61153c66c0a8628dce189",
+    "dataset_cv_best/smi_test3.txt": "b1f9225d0dabb3fd9848c4ae7bef008a1f9ef01d77d66f4ef05e1310a9045787",
+    "dataset_cv_best/smi_test4.txt": "77d4a009d51282a02f475c8902652b8ff71dbfd12b03f673e4aa83a6a011dfe4",
+    "dataset_cv_best/smi_test5.txt": "1b33ceab7ddee3505eed0be57da75b1f3e8a0a4eb93ebb958173e396e1a75523",
+    "dataset_cv_best/smi_train1.txt": "7981420e89b8a06e21fed346046168bf4c08cfbae2151dd01341d0189c86ab53",
+    "dataset_cv_best/smi_train2.txt": "d61717727a095f066c237bb8bac08af98d569338e33c0e9085b9625c940dde64",
+    "dataset_cv_best/smi_train3.txt": "8f252d08fb758d97d5c96efcc594fac2c39dac12318ed17098f712743a3180dd",
+    "dataset_cv_best/smi_train4.txt": "d30a2470d8acbb41323e6fe15e64e7a2693ad9cb7b92c2ddc540ccc0e5250b5d",
+    "dataset_cv_best/smi_train5.txt": "8f78b7f5b93a008ba7a3c7b67cf3c70a9078ca62a40f201a855a6edf4b223b96",
+    "dataset_cv_best/smi_valid1.txt": "9fac03245f90a38a5c69aa75b51ae9f72fdecd75ab6ae07c21c221e9b5f06575",
+    "dataset_cv_best/smi_valid2.txt": "5380448f5146c98c0744bfe31e6ba3a72f08d34e0c034383dc3565423ab7d931",
+    "dataset_cv_best/smi_valid3.txt": "502dc6ca3ca3ae8bf1d3ab8c82dca4d715177d975f54340d276e9d4ca4c5b3dd",
+    "dataset_cv_best/smi_valid4.txt": "f6a14422b2abb5ff2a3373cc0c2111b05eaf721e1711de982b70719deab69bc2",
+    "dataset_cv_best/smi_valid5.txt": "9acae33317eccd2ceab26bcb129e6c30ac94475cefa1658dffe8f3f2c2bdd42a",
+    "runs/bidirectional_20261215/public1.npz": "42ffff4a477adaf7922c080bdec3e9218046ef9aabcce065b3bb17afb2dd6085",
+    "runs/bidirectional_20261215/splits.json": "cc2d8ea9c8037f3335859575b6f8b5a46cf895113345b975a2cb33984433ece2",
+    "retrieval/dual_inductive.py": "0b0788514359623c1298b77e304e8b8a57791ca1accfa5241c9c45a36819294e",
+    "retrieval/retrieval_validation_audit.py": "6094ab6ed11fde9557d5118b6849e95fdedf7c8add90a37d1351c4e2b582c057",
+    "scripts/hpc/run_dual_inductive.sh": "0dc14f8690254d02b941196a677f68aedb47287b63c29dd84420338fc23c2a86",
+    "runs/bidirectional_20261215/protocol.json": "b46376782cb925234fdc04662e482558082c0b58817f299fd4e106ba5547c666",
+    "runs/dual_inductive_20261216/fold1.pt": "9b01b42501323b167c9f1c65f683fb77fba284867a609eb2546455b101bc8806",
+    "runs/dual_inductive_20261216/fold1.npz": "f41849823797632e7ee66577598aa5b3089a348f26dd3af7429f82588633aeb7",
+    "retrieval/runs/local_cv200_20261025/fold1/C_seed42/best.pt": "afaf193886e73c2f4c4b1aca881892543769c03cede0384290e792cb0d30a0bd",
+    "results/SMRTnet_model/SMRTnet_cv1.pth": "60dae6a5d78a3eadaa0bebb4a96ddce52a9d6de6e0be35cf1c540d391919f75e",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw01.npy": "00c3e993986aef1cec6ab808ea3fa48ea78fcf1fc71bfc99e0354358ab8a1062",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw02.npy": "fd7d04496762ee8e3296a5dc712986332711cc68869944cc28969cf5716331ea",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw03.npy": "f16b1ba3076647b9a7711e738486c84496ff824484b802cd3913020a6efe3896",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw04.npy": "dc4f9b9f620c894a5601978918379c080b7f9d958ba2a968c0bf216ef57a5c1f",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw05.npy": "c5910b6dac7b51ceaf484e120d7686e8bdc21b35006c1cc3993905bec712c446",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw06.npy": "db2b6f9c6b5f23f316c708a3bd8470b10b4634f9dd21c37828f465536ef254a4",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw07.npy": "dc376bd867e996852fef5e4751c218046014e45767a1a224d2995b6576615604",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw08.npy": "b1aeb011a69ade6b27e73a55f6d86c38f03f5d7c8ac28fc3ab14269b53e70b59",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw09.npy": "5c01da4b3d9b6adde21488e98c18bd3b497327b337eecbb2fbf7e111a101a9c9",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw10.npy": "9289c9669cdafba901832ea9a309e12d240220db298488eeef76a5c383d83cc4",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw11.npy": "67e2810854b952d4be1c267d3041506173f138544bbea2eb5dd502e9a2517ce6",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw12.npy": "84be585bf10f2f91dccfa2d9c060741c35be43a419ae056186f31344d3f851a4",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw13.npy": "34a1aeff07926215ad684b5e1bf43ee40a093c68b48b4746f6d15a0ac703da1f",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw14.npy": "e0896dd102421af8144553e30746e7e8dedf7e1258a132b99ce2956ab71830f6",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw15.npy": "81869b37f29836f2342b46970155654c91f6b6637270dcf6a3da1d81c361f59b",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw16.npy": "ee092a3810f8e9e00f6453a64b42b84ceabfd6e8a3c1f2d42581e245bb796298",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw17.npy": "68f7841576b85191ec3f643604c070e47144857f1ffd2f8ec9af5875ab63581a",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw18.npy": "96f3377a1d666fc3c02a893c02854f93f96190e4e65a08d3335c769af55e9510",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw19.npy": "79c1dd63e4dfdde61afd4127f5cc506918f23eb0b16cbd47cf5b3c34b6c9f664",
+    "retrieval/runs/real_rna_scale_20261117/chunks/raw20.npy": "abc05caf065bff0ce0aec46905d22b2f1e238b5f75c184ed36a6835882e41a82"
+  },
+  "script_sha256": "17be2054f82cd7f25c77a618a9593bda5e1755ba6a98835fde4a56d73d78c9f5",
+  "job": "683325",
+  "elapsed_s": 104.87910234741867,
+  "torch": "2.4.0+cu118",
+  "numpy": "1.26.4"
+}

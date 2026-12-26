@@ -1,0 +1,9 @@
+{
+  "job": "683335",
+  "host": "tn6",
+  "faiss": "1.9.0",
+  "script": "ed9c8a835ac06e0a63a7ffe545540568c9ef093173cd75a26c4e4f3e305da17e",
+  "output": "a031bd5cd4560ba0a015f6c43a7cd0b7e9b9a240faadf0b59c6fc7e99453f72a",
+  "library": "9c95479f1e179cc3324dad962487d521fb9d41c9fc3202cc594aec0d15d104b3",
+  "cpu": "Intel(R) Xeon(R) Gold 6430"
+}

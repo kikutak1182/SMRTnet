@@ -6,7 +6,7 @@ runtime_root="${SMRTNET_RUNTIME_ROOT:-$retrieval_repo/.model-runtime}"
 local_env="${SMRTNET_LOCAL_VENV:-$repo_root/.venv-local}"
 local_python="$local_env/bin/python"
 if [[ ! -x "$local_python" || ! -f "$retrieval_repo/src/rna_retrieval/__init__.py" ]]; then
-    printf 'Model C environment or rna-retrieval source is missing. See environments/README.md.\n' >&2
+    printf 'RiboGraph environment or rna-retrieval source is missing. See environments/README.md.\n' >&2
     exit 1
 fi
 export PYTHONPATH="$retrieval_repo/src:$repo_root"

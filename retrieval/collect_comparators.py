@@ -26,7 +26,7 @@ def collect(root, output):
     early = json.loads((REPO / "reports/retrieval_validation_20261106/early_stopping/summary.json").read_text())
     existing = [("SMRTnet", next(r for r in baseline if r["model"] == "SMRTnet_public"), "公開fold対応重み・固定参照"),
         ("SMARTBind", next(r for r in early if r["model"] == "SMARTBind_retrained"), "同一CV再学習・patience20"),
-        ("Proposed Bi-encoder (Model C)", next(r for r in early if r["model"] == "Proposed_local_C"), "局所構造C・patience20")]
+        ("RiboGraph", next(r for r in early if r["model"] == "Proposed_local_C"), "RiboGraph・patience20")]
     rows = [dict(method=name, status="既存評価済み", condition=condition,
                  **{k: value[k] for k in ("recall100", "precision100", "hit100", "recall500", "mrr500", "micro_recall100")})
             for name, value, condition in existing]
@@ -84,7 +84,7 @@ def collect(root, output):
     headers = "| 手法 | 状況 | Recall@100 | Precision@100 | HitRate@100 | Recall@500 | MRR@500 |"
     lines = ["# 比較実験の実行・検証記録（2026-11-09）", "",
         "追加手法は全15学習とスコア再計算が完了した場合にだけ精度を掲載する。未完了の一部fold平均を主表へ入れない。", "",
-        "既存3手法は2026-11-06の監査済み結果を再利用。SMARTBindとCはpatience20、SMRTnetは公開重みの固定参照。", "",
+        "既存3手法は2026-11-06の監査済み結果を再利用。SMARTBindとRiboGraphはpatience20、SMRTnetは公開重みの固定参照。", "",
         headers, "|---|---|---:|---:|---:|---:|---:|"]
     for row in rows:
         values = [f"{row[k]*100:.2f}%" if k in row else "—" for k in ("recall100", "precision100", "hit100", "recall500")]

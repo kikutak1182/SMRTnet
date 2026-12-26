@@ -1,0 +1,12 @@
+{
+  "protocol_sha256": "b46376782cb925234fdc04662e482558082c0b58817f299fd4e106ba5547c666",
+  "verified_new_runs": 150,
+  "reused_runs": 15,
+  "matched_historical_metrics": 32,
+  "aggregation": "query -> seed -> equal folds",
+  "training_jobs": [
+    "672007"
+  ],
+  "cold_rna_sequence_overlap": 0,
+  "analysis_sha256": "0198ddab3bbddf5845bfd6c996a5e338d504f590e396c05dacb9a4986d1d04c1"
+}

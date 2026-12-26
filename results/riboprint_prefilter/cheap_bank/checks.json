@@ -1,0 +1,29 @@
+{
+  "script": "30aa2a315179f1dd976dc4a7286478a7db33217fa7c05f11971c36c2101de008",
+  "cheap_query": "63c0309578bf34c5cd60131ef530283920508ac83a54db5d43090befdfbb8c72",
+  "scale_data": "b40f784d656b285b4cbfe660fc68ae97c4d1d5e9c891d1ee32e6bcff3caff5d2",
+  "job": "683341",
+  "host": "tn6",
+  "torch": "2.4.0+cu118",
+  "numpy": "1.26.4",
+  "group_sizes": [
+    2029,
+    2072,
+    2028
+  ],
+  "fit_size": 1024,
+  "large_candidate_count": 100000,
+  "cpu_seconds": {
+    "fit_zero": 0.047748714685440063,
+    "fit_mean": 0.033479172736406326,
+    "fit_ridge": 0.28546388261020184,
+    "fit_ridge_pos": 0.2904643677175045,
+    "kmer": 3.7391105480492115,
+    "position": 2.031718071550131,
+    "zero": 2.828036390244961,
+    "mean": 2.810302162542939,
+    "ridge": 2.806195491924882,
+    "ridge_pos": 2.9464625511318445
+  },
+  "seed": 42
+}

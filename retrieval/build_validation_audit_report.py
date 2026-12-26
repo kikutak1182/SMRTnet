@@ -15,7 +15,7 @@ LABELS = {
     "SMARTBind_retrained": "SMARTBind retrained",
     "Proposed_legacy": "Proposed legacy",
     "Proposed_matched_A": "Matched control A",
-    "Proposed_local_C": "Proposed local C",
+    "Proposed_local_C": "RiboGraph",
     "Train_RNA_popularity": "Train RNA popularity",
 }
 
@@ -82,17 +82,17 @@ def main(output, experiment):
         row = before[name]
         lines.append(f"| {LABELS[name]} | {row['recall100']:.2%} | {row['positives_in_top100']:.3f}件 | {row['precision100']:.2%} | {row['micro_recall100']:.2%} | {row['recall500']:.2%} | {row['hit100']:.2%} |")
     lines += ["", "主表は5fold等重み。micro Recallはseed平均後の回収正例総数/3,843。重み付けが異なる。",
-        "207化合物を各100件検索した計20,700枠での回収正例数（seed平均）は、SMRTnet 466件、SMARTBind 258.333件、旧提案832件、局所C 962.333件。",
+        "207化合物を各100件検索した計20,700枠での回収正例数（seed平均）は、SMRTnet 466件、SMARTBind 258.333件、旧提案832件、RiboGraph 962.333件。",
         "非整数は3seedの平均であり、個々のseed・化合物での件数は整数。全化合物を直接平均したprecisionもcomparison.csvに別列で保存した。", "",
         "3. 懸念点と確認できた範囲", "",
         "- fold内の化合物の完全一致・canonical SMILES重複は0件。元ラベルの重複・矛盾もなく、確認したRecall@100の集計ミスは見つからなかった。",
         "- RNAは共有候補集。testの3,843正例ペア中3,647件（94.90%）のRNA入力がtrainにもある。未知RNAへの汎化を測る分割ではない。",
         "- testの72/207化合物はtrainと非空Murcko scaffoldを共有し、29/207はtrain最近傍のMorgan Tanimotoが0.8以上。未知骨格への評価とも異なる。",
         "- 訓練正例で頻出するRNAを、化合物を見ずに全queryへ返すだけでRecall@100=23.37%。データ頻度の偏りがあり、ランダム順位の期待Recall@100=1.63%だけを基準にすると改善を大きく見せる。",
-        "- 化合物ごとの正例数は1〜405、中央値7。正例数の少ない化合物も同じ重みでmacro平均する。Cのmacro Recallは51.47%だがmicroでは25.04%。単一指標で評価しない。",
+        "- 化合物ごとの正例数は1〜405、中央値7。正例数の少ない化合物も同じ重みでmacro平均する。RiboGraphのmacro Recallは51.47%だがmicroでは25.04%。単一指標で評価しない。",
         "- 6,129候補には4,838種類の配列しかなく、851配列が複数構造を持つ。SMARTBindは配列しか見ないため同点になる。構造を区別する現在の課題と各モデルの入力差を明示する必要がある。",
         "- 原論文では接触位置の前後15ntを切り出して31nt正例断片を作る。したがって中央±5ntのpoolingに有利な位置情報が入力設計に含まれる可能性がある、というのが今回の推論。任意の全長RNAで結合部位も未知の課題とは区別する。[SMRTnet原論文 Methods](https://www.nature.com/articles/s41587-025-02942-z#Sec2)",
-        "- 上位100件のうち未ラベルはCで平均94.85件。未ラベルを実験陰性と断定できないため、Precisionは既知正例の的中率であり、実験での真の結合率ではない。TNが不明なので全候補の通常のAccuracyは算出しない。",
+        "- 上位100件のうち未ラベルはRiboGraphで平均94.85件。未ラベルを実験陰性と断定できないため、Precisionは既知正例の的中率であり、実験での真の結合率ではない。TNが不明なので全候補の通常のAccuracyは算出しない。",
         "- 提案法は公開SMRTnetの教師あり学習済み特徴を継承する。SMARTBind再学習はRNA-FM事前学習＋新規headから開始し、相互作用学習済み重みは使わない。loss・陰性抽出・更新範囲も違い、同じ200epochでも構造だけを公平に比較した実験ではない。",
         "- SMARTBindの固定margin=0.6に対しsigmoid(cosine)の最大差は約0.4621。tripletのhinge内は常に正で、理想的な正負例でも下限約0.1379（陰性項が存在する場合）。公式設定に沿う条件だが、十分な最適化済み比較相手とは断定できず、early stoppingだけではこの損失設計の差を解消しない。",
         "- testは改良中に繰り返し参照済み。今回は既存testでの継続比較。early stoppingを入れても独立性は回復しない。親RNA/PDB/切り出し位置の情報がなく、近い窓の重複やRNAファミリー単位の独立性も検証できない。",
@@ -115,7 +115,7 @@ def main(output, experiment):
         stop, selected = [r["stop_epoch"] for r in part], [r["selected_epoch"] for r in part]
         lines.append(f"| {LABELS[name]} | {np.median(stop):g} ({min(stop)}〜{max(stop)}) | {np.median(selected):g} ({min(selected)}〜{max(selected)}) |")
     c = after["Proposed_local_C"]
-    lines += ["", f"early stopping後も局所CのRecall@100は{c['recall100']:.2%}。この条件で残るモデル間差と、上記のデータ・学習条件の制約を分けて解釈する。",
+    lines += ["", f"early stopping後もRiboGraphのRecall@100は{c['recall100']:.2%}。この条件で残るモデル間差と、上記のデータ・学習条件の制約を分けて解釈する。",
         "独立した確認には、今後参照しない新規testを確保し、化合物scaffoldと親RNA/配列clusterで分け、各分割でbackboneも学習し直す必要がある。これは今回のearly stopping比較では未実施。", "",
         "再計算コード：[retrieval_validation_audit.py](../../retrieval/retrieval_validation_audit.py)、[bias audit](../../retrieval/audit_retrieval_bias.py)、[early stopping](../../retrieval/early_stopping_validation.py)。",
         "計算根拠：rna-retrieval/src/rna_retrieval/metrics.py:recall_at_k、retrieval/compare_epochs.py:evaluate_embeddings、元SMRTnet main.pyのAUC選択・early stopping、SMARTBind model/margin.pyとtrain_smartbind_cv.py。",
@@ -148,7 +148,7 @@ def plot(output, before, after):
         ax.bar(x - .18, [before[n][metric] * factor for n in names], .36, label="Historical selected weights", color="#94a3b8")
         vals = [after[n][metric] * factor if n in after else np.nan for n in names]
         ax.bar(x + .18, vals, .36, label="Early stopping: patience 20", color="#0f766e")
-        ax.set_xticks(x, ["SMRTnet\npublic fixed", "SMARTBind\nretrained", "Proposed\nlegacy", "Proposed\nlocal C"])
+        ax.set_xticks(x, ["SMRTnet\npublic fixed", "SMARTBind\nretrained", "Proposed\nlegacy", LABELS["Proposed_local_C"]])
         ax.set_ylabel(ylabel)
         ax.grid(axis="y", alpha=.2)
         ax.set_axisbelow(True)

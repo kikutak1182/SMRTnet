@@ -15,6 +15,15 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/model_progress_20261027"
+# Keep the original condition IDs for reading rankings and matching metrics.
+RNA_LABELS = {
+    "C": "RiboGraph",
+    "C_nopair": "RiboGraph（塩基対エッジなし）",
+    "C_local01": "RiboGraph＋局所loss 0.1",
+    "C_local03": "RiboGraph＋局所loss 0.3",
+    "C_allpool": "RiboGraph（全31塩基pooling）",
+    "C_structure_shuffle": "RiboGraph（局所構造の対応をシャッフル）",
+}
 SOURCES = {
     "S01": "retrieval/evaluation/epoch_comparison/summary.json",
     "S02": "retrieval/runs/cv1_search_objectives/summary.tsv",
@@ -192,11 +201,11 @@ def main():
     test.append(["負例増加後20epoch", "全候補・全正例、局所分岐なしA",20,*metrics(local20["A"]),"S05"])
     test.append(["200epoch（過去実験）", "全候補・全正例、局所分岐なし",200,*metrics(old_metrics["bi_encoder"]),"S04"])
     test.append(["200epoch（同条件対照）", "局所分岐なしA・RTX 6000 Ada",200,*metrics(local200["A"]),"S06"])
-    test.append(["RNA局所構造・20epoch", "C：R-GCN＋中央±5塩基",20,*metrics(local20["C"]),"S05"])
-    test.append(["RNA局所構造・200epoch", "C：R-GCN＋中央±5塩基",200,*metrics(local200["C"]),"S06"])
+    test.append(["RNA局所構造・20epoch", "RiboGraph（R-GCN＋中央±5塩基）",20,*metrics(local20["C"]),"S05"])
+    test.append(["RNA局所構造・200epoch", "RiboGraph（R-GCN＋中央±5塩基）",200,*metrics(local200["C"]),"S06"])
     chemical_names = {"F1":"F1：原子Attention", "F2":"F2：BRICS平均pooling", "F3":"F3：BRICS Attention", "F4":"F4：F3＋局所補助loss 0.1", "S1":"S1：SMARTS Chemical Features Attention"}
     for key, label in chemical_names.items():
-        test.append(["化合物局所情報（RNA=C）",label,200,*metrics(chemical[key]),"S07"])
+        test.append(["化合物局所情報（RNA=RiboGraph）",label,200,*metrics(chemical[key]),"S07"])
     neg_table = [["条件ID", "負例の範囲・抽出", "正例の扱い", "損失", "Recall@100", "Recall@500", "HitRate@100", "MRR@500", "出典"]]
     settings = {
         "baseline":("元label=0から2件抽出、既存batch処理","1件抽出","positive-mass"),
@@ -215,9 +224,10 @@ def main():
         r=negative[key]
         neg_table.append([key,scope,pos,loss,*[float(r["mean_"+k]) for k in ("recall@100","recall@500","hit_rate@100","mrr@500")],"S02"])
     rna_table = [["条件", "epoch上限", "Recall@100", "Recall@500", "HitRate@100", "MRR@500", "変更点", "出典"]]
-    rna_names = {"C":"現行C", "B":"Pointwise・伝播なし", "C_nopair":"塩基対エッジのみ除去", "C_local01":"中央pooling＋局所loss 0.1", "C_local03":"中央pooling＋局所loss 0.3", "C_allpool":"全31塩基pooling", "C_structure_shuffle":"局所分岐だけ構造対応を入替"}
+    rna_names = {"C":"標準構成", "B":"Pointwise・伝播なし", "C_nopair":"塩基対エッジのみ除去", "C_local01":"中央pooling＋局所loss 0.1", "C_local03":"中央pooling＋局所loss 0.3", "C_allpool":"全31塩基pooling", "C_structure_shuffle":"局所分岐だけ構造対応を入替"}
     for key, name in rna_names.items():
-        rna_table.append([key,200,*metrics(rna[key]),name,"S08"])
+        change = f"{name}（{key}）" if key.startswith("C_") else name
+        rna_table.append([RNA_LABELS.get(key, key),200,*metrics(rna[key]),change,"S08"])
     common = [["項目", "主要設定", "適用範囲・注記"],
         ["入力", "RNA 31塩基配列＋dot-bracket構造、化合物SMILES", "RNA IDは配列と構造の組で区別"],
         ["RNA候補数", "全6,129件、全候補を完全探索", "ANN近似誤差は含めない"],
@@ -233,7 +243,7 @@ def main():
         ["損失", "全正例・全候補のper-positive対照損失", "負例だけを増やした中間条件は正例1件・positive-mass"],
         ["epoch選択", "validation Recall@100最大。同点は早いepoch、epoch0除外", "最初期の18.86%のみepoch20固定の値"],
         ["seed・集計", "42/43/44。fold内seed平均後、5 foldを等重み平均", "最初期はseed42のみ。ensembleではない"],
-        ["GPU", "過去200epochはRTX A6000、今回の局所構造比較はRTX 6000 Ada", "主たる構造効果比較は同時実験A 43.38% 対 C 51.47%"],
+        ["GPU", "過去200epochはRTX A6000、今回の局所構造比較はRTX 6000 Ada", "主たる構造効果比較は同時実験A 43.38% 対 RiboGraph 51.47%"],
         ["最初期の記録範囲", "checkpointでseed42、分割率0.8/0.1、128次元、2740 stepを確認", "optimizer等の実行時引数はcheckpointに未保存。現行スクリプト既定値と区別する"],
         ["限界", "共有RNAカタログに対する未知化合物検索", "既存testは参照済みの継続比較。未知RNAファミリーは未検証"]]
     per_condition = [["段階・条件", "RNA側", "化合物側", "学習epoch上限", "追加loss・学習部位"],
@@ -242,13 +252,13 @@ def main():
         ["負例増加のみ", "同上", "同上",20,"非正例RNA全件、正例1件抽出、positive-mass"],
         ["全正例・損失変更", "同上", "同上",20,"全正例を個別に競わせるper-positive"],
         ["200epoch基準", "同上", "同上",200,"全候補per-positive、固定lr"],
-        ["RNA局所C", "3層R-GCN・hidden128、中央±5塩基pooling、残差ゲート初期0", "既存encoder＋projection",200,"RNA局所分岐・両projection・温度を学習"],
-        ["F1", "C構成", "凍結GATの原子768次元→128次元Attention pooling",200,"化合物残差ゲート初期0"],
-        ["F2", "C構成", "BRICS内原子平均→fragment等重みpooling",200,"同上"],
-        ["F3", "C構成", "BRICS内原子平均→fragment Attention",200,"同上"],
-        ["F4", "C構成", "F3と同じ",200,"fragment分岐の補助対照lossを0.1で追加"],
-        ["S1", "C構成", "SMARTS Chemical Features部位＋8 family情報→Attention",200,"重複部位を許容、該当なし3化合物は分子全体をfallback"],
-        ["F1〜S1共通", "Cの構成を維持し局所分岐・projectionを再学習", "元GATは固定し追加pooling分岐を学習",200,"RNA条件付きAttentionは使わず独立ベクトルを維持"]]
+        ["RiboGraph", "3層R-GCN・hidden128、中央±5塩基pooling、残差ゲート初期0", "既存encoder＋projection",200,"RNA局所分岐・両projection・温度を学習"],
+        ["F1", "RiboGraph", "凍結GATの原子768次元→128次元Attention pooling",200,"化合物残差ゲート初期0"],
+        ["F2", "RiboGraph", "BRICS内原子平均→fragment等重みpooling",200,"同上"],
+        ["F3", "RiboGraph", "BRICS内原子平均→fragment Attention",200,"同上"],
+        ["F4", "RiboGraph", "F3と同じ",200,"fragment分岐の補助対照lossを0.1で追加"],
+        ["S1", "RiboGraph", "SMARTS Chemical Features部位＋8 family情報→Attention",200,"重複部位を許容、該当なし3化合物は分子全体をfallback"],
+        ["F1〜S1共通", "RiboGraphの構成を維持し局所分岐・projectionを再学習", "元GATは固定し追加pooling分岐を学習",200,"RNA条件付きAttentionは使わず独立ベクトルを維持"]]
     cv1 = [["段階", "条件", "epoch上限", "Recall@100", "Recall@500", "評価対象", "出典"]]
     historic = {r["condition"]:r for r in read_tsv("S09")}
     for key, label in [("baseline","CV1初期基準・負例2件抽出"),("catalogue_all_per_positive","CV1全候補・全正例")]:
@@ -257,7 +267,8 @@ def main():
     cv1.append(["200epoch","過去の局所分岐なし",200,statistics.mean(fold1["bi_encoder"][str(s)]["test"]["recall@100"] for s in (42,43,44)),statistics.mean(fold1["bi_encoder"][str(s)]["test"]["recall@500"] for s in (42,43,44)),"CV1 Test 49化合物・3seed平均","S04"])
     for row in read_tsv("S11"):
         if row["fold"] == "1":
-            cv1.append(["局所情報・200epoch",row["condition"],200,float(row["recall@100"]),float(row["recall@500"]),"CV1 Test 49化合物・3seed平均","S11"])
+            label = RNA_LABELS.get(row["condition"], row["condition"])
+            cv1.append(["局所情報・200epoch",label,200,float(row["recall@100"]),float(row["recall@500"]),"CV1 Test 49化合物・3seed平均","S11"])
     source_table = [["出典ID", "元データ", "SHA256"]]
     for key in SOURCES:
         path=source(key)
@@ -303,8 +314,8 @@ def main():
         "最初期の18.86%は旧ランダム分割の34化合物・seed42・epoch20固定。以後のCV1結果は公開分割の55化合物・3seed平均で評価対象が異なる。最初期のepoch比較内で最も高いのはepoch3の22.33%だが、ここでは20epochそのものの成績を記載した。", "",
         "22.95%の条件は負例範囲を全RNAの非正例へ拡大し、正例は1件を抽出。25.00%の条件は全正例とper-positive損失への変更も加えているため、負例数だけの改善とは解釈しない。", "",
         "## 2. 同じ5CV Testでの比較", "", "全6,129 RNA候補・test計207化合物。各foldで3 seedの指標を平均してから5 foldを等重みで平均する。", "", md(test), "",
-        "過去200epochの43.82%はRTX A6000、今回の同条件対照A 43.38%はRTX 6000 Ada。局所構造の効果を確認する主比較は、同時実験のA 43.38%対C 51.47%（＋8.09ポイント）。20epoch A 32.99%対200epoch A 43.38%は、同条件の学習期間の比較として扱える。", "",
-        "今回CのRecall@100は51.47%で最も高い。化合物側ではF2が50.30%と近く、MRR@500とHitRate@100はCを上回った。指標間のトレードオフを併記する。", "",
+        "過去200epochの43.82%はRTX A6000、今回の同条件対照A 43.38%はRTX 6000 Ada。局所構造の効果を確認する主比較は、同時実験のA 43.38%対RiboGraph 51.47%（＋8.09ポイント）。20epoch A 32.99%対200epoch A 43.38%は、同条件の学習期間の比較として扱える。", "",
+        "今回、RiboGraphのRecall@100は51.47%で最も高い。化合物側ではF2が50.30%と近く、MRR@500とHitRate@100はRiboGraphを上回った。指標間のトレードオフを併記する。", "",
         "## 3. 主要な学習・評価条件", "", md(common), "", "## 4. 段階ごとの変更点", "", md(per_condition), "",
         "## 5. 負例・全正例・損失の詳細比較", "", "すべてCV1 Validation 55化合物、各20epoch上限、3seed平均。", "", md(neg_table), "",
         "旧baselineと新候補処理のlabel0_random2_p1はdropout・重複処理の乱数消費が異なる。負例数だけを同じ候補処理で比較する場合はlabel0_random2_p1 19.99%→label0_all_p1 20.82%を参照する。", "",

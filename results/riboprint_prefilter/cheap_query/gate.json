@@ -1,0 +1,36 @@
+{
+  "job": "683327",
+  "host": "tn6",
+  "script": "d5a575d3507db4a6c3bdd7829b68444bc301cc71b2df78fcdf4ab3a95f8a2692",
+  "proxy_script": "63c0309578bf34c5cd60131ef530283920508ac83a54db5d43090befdfbb8c72",
+  "cpu": "Intel(R) Xeon(R) Gold 6430",
+  "full_ms": {
+    "median": 510.38548499999996,
+    "p95": 2597.090453699999,
+    "mean": 801.0274555072464
+  },
+  "routed_ms": {
+    "median": 48.025914,
+    "p95": 1540.4134353,
+    "mean": 335.0555216859903
+  },
+  "gate_ms": {
+    "median": 0.23415799999999998,
+    "p95": 0.2645087,
+    "mean": 0.24496542028985507
+  },
+  "full_hits": {
+    "hits": 1249,
+    "recall": 0.6267251517887883
+  },
+  "routed_hits": {
+    "hits": 1247,
+    "recall": 0.6275459560049506
+  },
+  "proxy": 103,
+  "dropped": 15,
+  "gained": 13,
+  "shared_top": 20084,
+  "faster_queries": 155,
+  "total_speedup": 2.390730501847867
+}

@@ -1,0 +1,68 @@
+{
+  "folds": [
+    {
+      "fold": 1,
+      "prior_c200": 0.5639175238078646,
+      "replay_c200": 0.5639175238078646,
+      "max_replay_error": [
+        9.5367431640625e-07,
+        2.86102294921875e-06
+      ],
+      "pack_job": "676154"
+    },
+    {
+      "fold": 2,
+      "prior_c200": 0.4512265069203152,
+      "replay_c200": 0.4512265069203152,
+      "max_replay_error": [
+        9.5367431640625e-07,
+        1.9073486328125e-06
+      ],
+      "pack_job": "676154"
+    },
+    {
+      "fold": 3,
+      "prior_c200": 0.6484967378764371,
+      "replay_c200": 0.6484967378764371,
+      "max_replay_error": [
+        5.960464477539062e-07,
+        2.86102294921875e-06
+      ],
+      "pack_job": "676154"
+    },
+    {
+      "fold": 4,
+      "prior_c200": 0.4533487190497112,
+      "replay_c200": 0.4533487190497112,
+      "max_replay_error": [
+        7.152557373046875e-07,
+        2.86102294921875e-06
+      ],
+      "pack_job": "676154"
+    },
+    {
+      "fold": 5,
+      "prior_c200": 0.6021332315304497,
+      "replay_c200": 0.6021332315304497,
+      "max_replay_error": [
+        7.152557373046875e-07,
+        2.384185791015625e-06
+      ],
+      "pack_job": "676154"
+    }
+  ],
+  "job": "676156",
+  "cpu": "Intel(R) Xeon(R) Gold 6430",
+  "faiss": "1.9.0",
+  "numpy": "1.26.4",
+  "torch": "2.4.0+cu118",
+  "protocol_sha256": "bbc7cdbd4aaffa102bc55f574a888fb8c531bf922283937cc74065058ef96a6b",
+  "checked": {
+    "benchmark.csv": "63e7d8fd55456ecb5e1064e147d886e362b9e388e72e8cfdbe5536191fd2a4e4",
+    "folds.csv": "cd03912d42cb61d197188c04594f8b1d114e4bd636faf6b262727eabef219a01",
+    "queries.csv": "5660a107bd8ee14c32d566082c18c7a09dd08775fbf98f92a70991590b479748",
+    "selection.csv": "f6f951706d8ffd690b8095d9ecd34e6dd163692212eb57749ab2840cab0d2712",
+    "summary.csv": "f29141f3bb6372f2b6e0b0b1408691068c5b8cd3ed6cbe7121b38fd02a48e8c1",
+    "support.csv": "6db8b725bb7fa7ae64677040675928bc5e3d134acc02afc3f4ef6710c6440e6a"
+  }
+}

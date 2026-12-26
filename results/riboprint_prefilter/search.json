@@ -1,0 +1,21 @@
+{
+  "job": "683361",
+  "host": "tn7",
+  "python": "3.10.20",
+  "numpy": "1.26.4",
+  "faiss": "1.9.0",
+  "compiler": "g++ (GCC) 12.2.1 20221121 (Red Hat 12.2.1-7)",
+  "vnni": true,
+  "faiss_options": "OPTIMIZE AVX512 ",
+  "cpu": "Intel(R) Xeon(R) Gold 6430",
+  "sha256": {
+    "benchmark.py": "92b5e345f747bc62fa0229c2a382cc5630858f6ba7d5e1d8399ac7f2c3ae78d6",
+    "index.py": "55d2c776203cb7c3bd8f6847011ee1a64ed7a07ee96c0ec1fa052b92b25d71f8",
+    "scan.cpp": "52bb2c33ddefa9c9d24116e7827136409932e2c4cd29b2fc86c837ed4bb0cf8d",
+    "scan.so": "9c95479f1e179cc3324dad962487d521fb9d41c9fc3202cc594aec0d15d104b3",
+    "search.csv": "dabfbc01006a35bc84d3a2e4d92ef03591cf6f4d019fab4178ba7790da8b60f2",
+    "build.csv": "6630b88ff26261a8b0d621ba9d1e87dc3ffc165ea1b11083dd362a3dce39b8b1",
+    "batch.csv": "6ad1ce4ce6e3b376b6472ee4b10ab64e8c800f5f26dac37f09c841e2218466c0",
+    "timings.csv": "c22c65ba12193ca747d529da1e0fad1c21b577f0eab820a476353b5a3e15a5eb"
+  }
+}

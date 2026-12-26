@@ -6,10 +6,12 @@
 | --- | --- | --- |
 | CPUで検索の動作を確認 | コード、fixture、[CPU環境](../environments/cpu-tests.txt) | Python 3.10 |
 | 保存済み実験の集計と図を再生成 | [再生成コード](../retrieval/build_thesis_figures.py)、[解析環境](../environments/figures.txt)、[比較用CSV](../results/README.md) | 解析入力アーカイブ、日本語フォント |
-| 公開foldからModel Cを再学習 | 学習コード、公開データ、公開fold、[モデル環境](../environments/README.md) | fold対応の公開重み、固定した検索runtime、特徴キャッシュまたは符号化資産、RNAグラフキャッシュまたは生成環境 |
+| 公開foldからRiboGraphを再学習 | 学習コード、公開データ、公開fold、[モデル環境](../environments/README.md) | fold対応の公開重み、固定した検索runtime、特徴キャッシュまたは符号化資産、RNAグラフキャッシュまたは生成環境 |
 | 比較手法や大規模計測を再実行 | 比較コード、手法別依存、[実験条件](../docs/evaluation.md) | 手法ごとの外部ソース・重み・前処理の入力、使用するスケジューラの設定 |
 
 ## 図表の再生成
+
+旧版の解析入力も現在のコードで読み込めます。図表には [新しい手法名](evaluation.md#手法名と実験id) を使います。実験時のコードと入力を記録したハッシュは保持しています。2026年11月7日の集計で使った `build_reporting_tables.py` と `build_top100_report.py` の原本はコミット `57a5b21` で照合できます。
 
 単体で使える初回の配布セットは `runs/share/thesis-reproduction-v1.zip` です。再生成コード、依存定義、解析入力、比較用の結果を収録しています。受領後にZIPの `.sha256` と照合し、展開先のREADMEに従って実行します。
 
@@ -54,6 +56,6 @@ python3.10 -m venv .venv-figures
 
 ## 学習・比較を移行する場合
 
-Model Cでは [チェックポイントの配置](../checkpoints/README.md) を確認します。CV1の参照特徴は `retrieval/runs/cv1_baseline_seed42/{run_manifest.json,features.npz}`、foldごとの抽出済み特徴は `retrieval/runs/local_features/fold*/{manifest.json,features.npz}` です。学習時に `--feature-root` と `--graph-cache` で保存先を指定できます。グラフを作り直す場合は `python -m retrieval.audit_local_structures --output-dir runs/graph_cache` を使います。設定の例は [提案手法](../proposed/README.md) にあります。
+RiboGraphでは [チェックポイントの配置](../checkpoints/README.md) を確認します。CV1の参照特徴は `retrieval/runs/cv1_baseline_seed42/{run_manifest.json,features.npz}`、foldごとの抽出済み特徴は `retrieval/runs/local_features/fold*/{manifest.json,features.npz}` です。学習時に `--feature-root` と `--graph-cache` で保存先を指定できます。グラフを作り直す場合は `python -m retrieval.audit_local_structures --output-dir runs/graph_cache` を使います。設定の例は [提案手法](../proposed/README.md) にあります。
 
 歴史的な比較実験のジョブスクリプトには旧SGEサイトのキュー・ホストやRNAfoldの設置パスが残っています。また、SMARTBindの一部の比較は `rna-retrieval` の基準コミットに含まれない `scripts/train_smartbind_cv.py`、`scripts/compare_smartbind.py`、`scripts/validate_smrtnet_cv.py` を参照します。比較を再実行するには、対応する実行時の版を用意し、移行先の設定で新しい実行計画を作成します。

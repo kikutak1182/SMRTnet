@@ -15,7 +15,7 @@ from statistics import mean
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
-from retrieval.build_reporting_tables import write_xlsx
+from retrieval.build_reporting_tables import RNA_LABELS, write_xlsx
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/top100_metrics_20261107"
@@ -48,6 +48,18 @@ def save_json(path, value):
 
 def number(value):
     return int(str(value).removeprefix("compound_").removeprefix("rna_"))
+
+
+def training_table(rows):
+    """Render the archived October settings without rewriting the hashed input."""
+    def label(value):
+        if not isinstance(value, str):
+            return value
+        if value in ("RNA局所C", "C構成"):
+            return "RiboGraph"
+        return value.replace("Cの構成", "RiboGraphの構成").replace(" 対 C ", " 対 RiboGraph ")
+
+    return [[label(value) for value in row] for row in rows]
 
 
 def catalogue():
@@ -221,12 +233,12 @@ def main():
     specs = [
         ("A20", "局所情報なしA・20epoch", 20, "local_cv/test", "A", False),
         ("A200", "局所情報なしA・200epoch（同条件対照）", 200, "local_cv200_20261025/report", "A", True),
-        ("C20", "RNA局所構造C・20epoch", 20, "local_cv/test", "C", False),
-        ("C200", "RNA局所構造C・200epoch", 200, "local_cv200_20261025/report", "C", True),
+        ("C20", "RiboGraph・20epoch", 20, "local_cv/test", "C", False),
+        ("C200", "RiboGraph・200epoch", 200, "local_cv200_20261025/report", "C", True),
         *[(c, label, 200, "compound_local200_20261026/report", c, True) for c, label in [
-            ("F1", "C＋原子Attention"), ("F2", "C＋BRICS平均pooling"),
-            ("F3", "C＋BRICS Attention"), ("F4", "C＋BRICS Attention＋補助loss 0.1"),
-            ("S1", "C＋SMARTS Chemical Features Attention")]],
+            ("F1", "RiboGraph＋原子Attention"), ("F2", "RiboGraph＋BRICS平均pooling"),
+            ("F3", "RiboGraph＋BRICS Attention"), ("F4", "RiboGraph＋BRICS Attention＋補助loss 0.1"),
+            ("S1", "RiboGraph＋SMARTS Chemical Features Attention")]],
     ]
     test.append(add("legacy200", "局所情報なし・200epoch（過去実験）", 200, history_rows))
     for model, label, epochs, directory, condition, new_format in specs:
@@ -243,10 +255,8 @@ def main():
 
     rna = [header]
     rna.append([results["C200"]["label"], 200, *(results["C200"][m] for m in METRICS)])
-    for condition, label in [("B", "B：伝播なし"), ("C_nopair", "C：塩基対エッジなし"),
-                             ("C_local01", "C＋局所loss 0.1"), ("C_local03", "C＋局所loss 0.3"),
-                             ("C_allpool", "C：全31塩基pooling"),
-                             ("C_structure_shuffle", "C：局所構造の対応をシャッフル")]:
+    for condition in ("B", "C_nopair", "C_local01", "C_local03", "C_allpool", "C_structure_shuffle"):
+        label = "B：伝播なし" if condition == "B" else RNA_LABELS[condition]
         base = ROOT / "retrieval/runs/local_c_ablations200_20261026/report"
         rows = [r for fold in range(1, 6) for seed in SEEDS for r in ranking_rows(
             base / f"fold{fold}_{condition}_seed{seed}_test_queries.json", condition,
@@ -265,7 +275,7 @@ def main():
         cv1.append(add(f"cv1_{condition}", label, 20, rows, ref))
     cv1.append(add("cv1_legacy200", "局所情報なし・過去200epoch", 200,
                    [dict(r, model="cv1_legacy200") for r in history_rows if r["fold"] == 1]))
-    cv1.append(add("cv1_C200", "RNA局所構造C・200epoch", 200,
+    cv1.append(add("cv1_C200", "RiboGraph・200epoch", 200,
                    [dict(r, model="cv1_C200") for r in all_query_rows if r["model"] == "C200" and r["fold"] == 1]))
 
     initial = [header]
@@ -311,6 +321,8 @@ def main():
         ["解釈の範囲", "同じTestを継続的に参照した探索的比較。過去200epochはRTX A6000、同条件対照と局所実験はRTX 6000 Ada。"],
     ]
     old_tables = read_json(ROOT / "reports/model_progress_20261027/tables_raw.json")
+    for name in ("学習条件", "条件別設定"):
+        old_tables[name] = training_table(old_tables[name])
     tables = {"指標と集計方法": definitions, "5CV_Test_100": test, "初期Validation_100": initial,
               "CV1_Test_100": cv1, "RNA対照_100": rna, "負例比較_Validation": negatives,
               "学習条件": old_tables["学習条件"], "条件別設定": old_tables["条件別設定"],
@@ -335,7 +347,7 @@ def main():
 
     text = ["# Recall・Precision・HitRate・Enrichment Factor @100", "", "作成日：2026-11-07。保存済み予測の再集計。", "",
             "## 5CV Test", "", "候補6,129 RNA、Test計207化合物。各fold内で化合物平均・seed平均を取り、5foldを等重み平均。", "", md(test), "",
-            ("主比較は同条件対照AとRNA局所構造C。Cは"
+            ("主比較は同条件対照AとRiboGraph。RiboGraphは"
              f"Recall {results['C200']['recall100']:.2%}、Precision {results['C200']['precision100']:.2%}、"
              f"HitRate {results['C200']['hit100']:.2%}、EF {results['C200']['ef100']:.2f}倍。"), "",
             "## 指標の意味と注意点", "", md(definitions), "",
